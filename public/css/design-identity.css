@@ -1,0 +1,239 @@
+/* ==========================================================================
+   MSU-TCTO — Shared Design Identity Assets
+   Based on three institutional reference images:
+     design-pattern-1.jpg : red geometric triangular border band (horizontal)
+     design-pattern-2.jpg : red & white woven ethnic band (vertical)
+     design-pattern-3.jpg : crimson diamond halftone fade (vertical)
+   All usages are decorative, non-interactive, and responsive.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Triangular border band (design-pattern-1)
+   A repeating horizontal institutional ribbon. The source image is a motif
+   band centered on a white field; the strip below shows the motif at its
+   original scale (background-size preserves the 458x458 source ratio).
+   -------------------------------------------------------------------------- */
+
+.dsg-tri-band {
+    height: 34px;
+    background-image: url('../images/design/design-pattern-1.jpg');
+    background-repeat: repeat-x;
+    background-position: center center;
+    background-size: auto 110px;
+    pointer-events: none;
+    user-select: none;
+}
+
+.dsg-tri-band--sm {
+    height: 24px;
+    background-size: auto 78px;
+}
+
+/* On dark surfaces the band sits inside a light ribbon container so the
+   original white background of the artwork is preserved. */
+.dsg-tri-ribbon {
+    background: #ffffff;
+    line-height: 0;
+}
+
+/* --------------------------------------------------------------------------
+   2. Woven ethnic band (design-pattern-2)
+   Used as a vertical ribbon at natural proportions (736x1003 ≈ 0.73 ratio).
+   Never stretched: width is clamped, height follows automatically.
+   -------------------------------------------------------------------------- */
+
+.dsg-weave {
+    display: block;
+    width: clamp(60px, 7vw, 110px);
+    height: auto;
+    flex-shrink: 0;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. Diamond halftone fade (design-pattern-3)
+   Used as a soft accent layer. Always positioned absolutely, always
+   pointer-events: none, and always behind interactive content (z-index 0).
+   -------------------------------------------------------------------------- */
+
+.dsg-diamond-accent {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+}
+
+/* Hero / banner bottom-right accent */
+.dsg-diamond-accent.pos-bottom-right {
+    bottom: 0;
+    right: 0;
+    height: 100%;
+    width: auto;
+    max-width: 46%;
+    object-fit: contain;
+    object-position: bottom right;
+    opacity: .5;
+    mix-blend-mode: multiply;
+}
+
+/* Subtle corner accent for cards */
+.dsg-diamond-accent.pos-top-right {
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: auto;
+    max-width: 40%;
+    object-fit: contain;
+    object-position: top right;
+    opacity: .35;
+    mix-blend-mode: multiply;
+}
+
+/* --------------------------------------------------------------------------
+   Shared composite components
+   -------------------------------------------------------------------------- */
+
+/* Page header band used inside student & admin dashboards */
+.dsg-page-band {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border, #F0DCE8);
+    border-radius: 14px;
+    background:
+        linear-gradient(90deg, rgba(253, 242, 248, 0) 55%, rgba(253, 242, 248, .9) 100%),
+        var(--surface-alt, #FDF2F8);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+}
+
+.dsg-page-band .dsg-band-content {
+    position: relative;
+    z-index: 1;
+}
+
+.dsg-page-band img.dsg-diamond-accent {
+    right: -20px;
+    bottom: -2px;
+    height: 130%;
+    max-height: 150px;
+    opacity: .4;
+}
+
+/* Welcome banner on dashboards (dark magenta with diamond fade) */
+.dsg-welcome-banner {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    padding: 26px 28px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--magenta-darker) 0%, var(--magenta-dark) 100%);
+    color: #fff;
+}
+
+.dsg-welcome-banner img.dsg-diamond-accent {
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    max-width: 24%;
+    opacity: .3;
+    mix-blend-mode: multiply;
+}
+
+/* Keep interactive elements above the decorative layer */
+.dsg-welcome-banner > *:not(img) {
+    position: relative;
+    z-index: 1;
+}
+
+.dsg-welcome-banner .dsg-welcome-content {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+.dsg-welcome-banner .dsg-welcome-content h1 {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 5px;
+    color: #fff;
+}
+
+.dsg-welcome-banner .dsg-welcome-content p {
+    color: #FBD5E9;
+    font-size: 13.5px;
+    margin: 0;
+}
+
+/* Decorative section title row with woven ribbon */
+.dsg-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    text-align: left;
+}
+
+.dsg-section-title .dsg-title-text {
+    max-width: 640px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive rules
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    /* Ribbons and large accents are hidden on tablets/phones to keep
+       content readable and avoid overlapping interactive elements. */
+    .dsg-weave {
+        display: none;
+    }
+
+    .dsg-page-band img.dsg-diamond-accent,
+    .dsg-welcome-banner img.dsg-diamond-accent {
+        opacity: .25;
+        max-width: 45%;
+    }
+
+    .dsg-tri-band {
+        height: 26px;
+        background-size: auto 84px;
+    }
+
+    .dsg-welcome-banner {
+        padding: 20px;
+    }
+
+    .dsg-welcome-banner .dsg-welcome-content h1 {
+        font-size: 19px;
+    }
+}
+
+@media (max-width: 480px) {
+    .dsg-page-band {
+        padding: 16px;
+    }
+
+    .dsg-welcome-banner img.dsg-diamond-accent {
+        display: none;
+    }
+
+    .dsg-tri-band {
+        height: 20px;
+        background-size: auto 64px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dsg-tri-band,
+    .dsg-weave,
+    .dsg-diamond-accent {
+        transition: none;
+    }
+}

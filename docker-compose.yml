@@ -1,0 +1,55 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: online_document_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DOCKER_MYSQL_ROOT_PASSWORD:-change-me-root}"
+      MYSQL_DATABASE: online_document_request_db
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: "${DOCKER_MYSQL_PASSWORD:-change-me}"
+    ports:
+      # 3307 is taken by another project's MySQL on this machine, so we bind
+      # the host-side dev port on 3308. Inside compose the service is still
+      # "mysql:3306" — the app container is unaffected.
+      - "3308:3306"
+    volumes:
+      - online_document_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DOCKER_MYSQL_ROOT_PASSWORD:-change-me-root}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+      network: host
+    container_name: online_document_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    command: sh -c "php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8000"
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: online_document_request_db
+      DB_USERNAME: app_user
+      DB_PASSWORD: "${DOCKER_MYSQL_PASSWORD:-change-me}"
+      APP_ENV: production
+      APP_DEBUG: "false"
+    ports:
+      - "8001:8000"
+    volumes:
+      - .:/var/www/html
+      # Container must reach MySQL via the internal service name; the repo
+      # .env (host-side dev) points to 127.0.0.1:3307 which is unreachable
+      # inside the container. This override wins over the bind mount above.
+      - ./docker/app/env.production:/var/www/html/.env:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  online_document_mysql_data:

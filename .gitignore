@@ -1,0 +1,41 @@
+*.log
+.DS_Store
+# Environment files
+.env
+.env.*
+!.env.example
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# Firebase service account credentials (never commit)
+/storage/app/firebase
+/docker/app/env.production
+
+# Production secrets and backups
+/docker/app/env.production
+*.sql
+*.sql.gz
+*.dump
+*.pem
+*.key
+service-account*.json

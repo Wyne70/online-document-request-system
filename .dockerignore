@@ -1,0 +1,30 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+
+docker/app/env.production
+
+vendor
+node_modules
+public/hot
+public/build
+
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/firebase/*
+
+*.log
+.DS_Store
+# Database backups
+*.sql
+*.sql.gz
+*.dump
+
+# Private credentials
+*.pem
+*.key
+service-account*.json
