@@ -82,4 +82,15 @@ EXPOSE 10000
 #   1. the Laravel HTTP server (the Render web service), and
 #   2. a database queue worker in the background so queued jobs
 #      (FCM pushes, SMS notifications) actually execute on Render.
-CMD ["sh", "-c", "php artisan migrate --force && php artisan db:seed --force && (php artisan queue:work --tries=3 --max-time=3600 > storage/logs/queue-worker.log 2>&1 &) && exec php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
+# Run migrations and idempotent seeders, then start:
+#   1. the Laravel HTTP server — php artisan serve is SINGLE-THREADED, so it
+#      serializes concurrent requests (a desktop login blocks a mobile user's
+#      request → mobile logins appear broken). PHP_CLI_SERVER_WORKERS makes
+#      the built-in server spawn multiple worker processes to serve requests
+#      in parallel, which is what mobile + desktop simultaneous use needs.
+#   2. a database queue worker in the background so queued jobs
+#      (FCM pushes, SMS notifications) actually execute on Render.
+CMD ["sh", "-c", "php artisan migrate --force && php artisan db:seed --force && (php artisan queue:work --tries=3 --max-time=3600 > storage/logs/queue-worker.log 2>&1 &) && exec php -d variables_order=EGPCS artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
+
+# The built-in server reads PHP_CLI_SERVER_WORKERS from the environment.
+ENV PHP_CLI_SERVER_WORKERS=8
