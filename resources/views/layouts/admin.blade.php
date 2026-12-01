@@ -366,7 +366,7 @@
                 <x-icon name="document" /> Document Requests
                 @php $pendingRequestsCount = \App\Models\DocumentRequest::where('status', 'pending')->count(); @endphp
                 @if ($pendingRequestsCount)
-                    <span class="badge-count">{{ $pendingRequestsCount > 99 ? '99+' : $pendingRequestsCount }}</span>
+                    <span class="badge-count" data-count="pending-requests">{{ $pendingRequestsCount > 99 ? '99+' : $pendingRequestsCount }}</span>
                 @endif
             </a>
 
@@ -375,7 +375,7 @@
                 <x-icon name="receipt" /> Payment Verification
                 @php $pendingPaymentsCount = \App\Models\Payment::where('status', 'pending')->count(); @endphp
                 @if ($pendingPaymentsCount)
-                    <span class="badge-count">{{ $pendingPaymentsCount > 99 ? '99+' : $pendingPaymentsCount }}</span>
+                    <span class="badge-count" data-count="pending-payments">{{ $pendingPaymentsCount > 99 ? '99+' : $pendingPaymentsCount }}</span>
                 @endif
             </a>
 
@@ -493,6 +493,7 @@
     <script type="module" src="{{ asset('js/firebase-init.js') }}"></script>
     <script type="module" src="{{ asset('js/fcm-register.js') }}"></script>
     <script src="{{ asset('js/idle-logout.js') }}"></script>
+    <script src="{{ asset('js/admin-sync.js') }}" defer></script>
 
 </body>
 </html>

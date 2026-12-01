@@ -85,6 +85,7 @@ Route::prefix('admin')
 
         // Document Request Management
         Route::get('/requests', [DocumentRequestController::class, 'index'])->name('requests.index');
+        Route::get('/requests/counts', [DocumentRequestController::class, 'counts'])->name('requests.counts');
         Route::get('/requests/pending', [DocumentRequestController::class, 'pending'])->name('requests.pending');
         Route::get('/requests/{id}', [DocumentRequestController::class, 'show'])->whereNumber('id')->name('requests.show');
         Route::post('/requests/{id}/approve', [DocumentRequestController::class, 'approve'])->whereNumber('id')->name('requests.approve');

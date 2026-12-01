@@ -11,6 +11,31 @@ use Illuminate\View\View;
 class DocumentRequestController extends Controller
 {
     /**
+     * Lightweight JSON poll endpoint for admin auto-refresh. Returns only
+     * counts + the newest request's id so the desktop dashboard can detect
+     * new mobile submissions without reloading the whole page.
+     */
+    public function counts(): \Illuminate\Http\JsonResponse
+    {
+        $latest = DocumentRequest::latest('id')->first(['id', 'reference_no']);
+
+        return response()->json([
+            'counts' => [
+                'all'             => DocumentRequest::count(),
+                'pending'         => DocumentRequest::where('status', 'pending')->count(),
+                'approved'        => DocumentRequest::where('status', 'approved')->count(),
+                'processing'      => DocumentRequest::where('status', 'processing')->count(),
+                'ready_for_release' => DocumentRequest::where('status', 'ready_for_release')->count(),
+                'completed'       => DocumentRequest::where('status', 'completed')->count(),
+                'rejected'        => DocumentRequest::where('status', 'rejected')->count(),
+            ],
+            'latest_id' => $latest?->id,
+            'latest_ref' => $latest?->reference_no,
+            'pending_payments' => \App\Models\Payment::where('status', 'pending')->count(),
+        ]);
+    }
+
+    /**
      * List all document requests (with optional status filter).
      */
     public function index(Request $request): View
