@@ -16,8 +16,8 @@
 </div>
 
 <div class="toolbar">
-    <form method="GET" action="{{ route('admin.students.index') }}" style="display:flex;gap:8px;flex:1;max-width:440px">
-        <div class="search-box" style="flex:1">
+    <form method="GET" action="{{ route('admin.students.index') }}" style="display:flex;gap:8px;flex:1;min-width:0;flex-wrap:wrap;max-width:440px">
+        <div class="search-box" style="flex:1;min-width:0">
             <span aria-hidden="true">🔍</span>
             <input type="text" name="q" value="{{ $search }}" placeholder="Search name, student number, course..." aria-label="Search students">
         </div>

@@ -470,6 +470,17 @@ input.input-error, select.input-error, textarea.input-error { border-color: var(
   gap: 10px;
   max-width: 360px;
 }
+@media (max-width: 560px) {
+  /* On phones the toasts sit above the sticky topbar; span full width
+     below it so they never overlap the bell / avatar buttons. */
+  .toast-container {
+    top: auto;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    max-width: none;
+  }
+}
 .toast {
   background: var(--white);
   border: 1px solid var(--border);

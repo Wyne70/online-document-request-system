@@ -14,6 +14,16 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
+        // Production runs behind Render's TLS-terminating reverse proxy.
+        // Trusting the forwarded headers (X-Forwarded-Proto / Host / For)
+        // makes Laravel generate https:// URLs, set the session cookie as
+        // "Secure" and keep CSRF working on all mobile browsers.
+        // Render's egress IPs vary, so trust every hop but only accept the
+        // standard X-Forwarded-* headers.
+        if (env('APP_ENV') === 'production') {
+            $middleware->trustProxies(at: '*');
+        }
+
         // Register custom middleware aliases
         $middleware->alias([
             'role' => EnsureUserRole::class,

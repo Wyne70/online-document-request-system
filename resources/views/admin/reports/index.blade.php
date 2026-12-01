@@ -52,7 +52,7 @@
     <div class="stat-card"><div class="stat-icon si-students">👥</div><div><p>New Students</p><h2>{{ $report['new_students'] }}</h2></div></div>
 </div>
 
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 320px),1fr));gap:20px">
     <div class="card">
         <h2>Requests by Document Type</h2>
         @forelse($report['by_document_type'] as $row)

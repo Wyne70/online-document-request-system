@@ -58,7 +58,7 @@
     <h2>Verification Decision</h2>
 
     @if (in_array($payment->status, ['pending', 'awaiting_receipt']) && $payment->receipt_path)
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 320px),1fr));gap:20px">
             <div style="border:1px solid var(--border);border-radius:var(--radius);padding:18px">
                 <h3 style="font-size:14px;margin-bottom:12px;color:var(--success-text)">✓ Verify Payment</h3>
                 <form action="{{ route('admin.payments.confirm', $payment->id) }}" method="POST" data-loading>

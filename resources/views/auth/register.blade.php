@@ -71,6 +71,7 @@
                 type="text"
                 id="student_number"
                 name="student_number"
+                inputmode="numeric"
                 class="form-control {{ $errors->has('student_number') ? 'input-error' : '' }}"
                 value="{{ old('student_number') }}"
                 placeholder="Enter your student number"

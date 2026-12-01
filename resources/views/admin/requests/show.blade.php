@@ -72,7 +72,7 @@
     <h2>Actions</h2>
 
     @if ($request->status === 'pending')
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 320px),1fr));gap:20px">
             <div style="border:1px solid var(--border);border-radius:var(--radius);padding:18px">
                 <h3 style="font-size:14px;margin-bottom:12px;color:var(--purple-text)">✓ Approve Request</h3>
                 <form action="{{ route('admin.requests.approve', $request->id) }}" method="POST" data-loading>

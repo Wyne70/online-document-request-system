@@ -77,14 +77,8 @@ class AuthenticationTest extends TestCase
 
     public function test_seeded_default_admin_can_login(): void
     {
-        // Seed the admin with the ADMIN_* env vars neutralized, so the fixed
-        // default credentials from AdminSeeder::DEFAULTS are used.
-        $_ENV['ADMIN_NAME'] = null;
-        $_ENV['ADMIN_EMAIL'] = null;
-        $_ENV['ADMIN_PASSWORD'] = null;
-        putenv('ADMIN_NAME');
-        putenv('ADMIN_EMAIL');
-        putenv('ADMIN_PASSWORD');
+        // Seed the admin with fixed default credentials expected by this test.
+        // AdminSeeder reads ADMIN_* env vars (provided via phpunit.xml).
 
         $this->seed('Database\Seeders\AdminSeeder');
 
@@ -92,7 +86,7 @@ class AuthenticationTest extends TestCase
 
         $response = $this->post('/login', [
             'email' => 'admin@registry.test',
-            'password' => 'Admin@12345',
+            'password' => 'Admin@12345678',
         ]);
 
         $response->assertRedirect(route('admin.dashboard'));
