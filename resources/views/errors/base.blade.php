@@ -17,7 +17,7 @@
             color: transparent;
             line-height: 1;
         }
-        .error-shell h1 { font-size: 22px; color: var(--magenta-darker); margin: 14px 0 8px; }
+        .error-shell h1 { font-size: 22px; color: var(--magenta-dark); margin: 14px 0 8px; }
         .error-shell p { color: var(--text-muted); font-size: 14px; max-width: 420px; margin: 0 auto 26px; }
     </style>
 </head>

@@ -13,13 +13,13 @@
         @else
             <div aria-hidden="true"
                  style="width:72px;height:72px;margin:0 auto 10px;border-radius:50% 50% 50% 8px;
-                        background:linear-gradient(135deg,#72003F,#A0005A);color:#fff;
+                        background:var(--magenta,#C21875);color:#fff;
                         display:flex;align-items:center;justify-content:center;
                         font-weight:800;font-size:15px;letter-spacing:.5px">
                 MSU
             </div>
         @endif
-        <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:var(--magenta-darker)">MSU-TCTO</div>
+        <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:var(--magenta-dark)">MSU-TCTO</div>
         <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;line-height:1.5">
             Online Academic Document Request and Processing System
         </div>

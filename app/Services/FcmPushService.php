@@ -55,6 +55,25 @@ class FcmPushService
     }
 
     /**
+     * Destination URL opened when a notification is tapped, per event type.
+     * Students are always sent to their own request detail page; the service
+     * worker falls back to /student/dashboard when this is absent.
+     */
+    private static function clickAction(string $type, ?int $documentRequestId): ?string
+    {
+        if ($documentRequestId) {
+            return url('/student/requests/' . $documentRequestId);
+        }
+
+        return match ($type) {
+            'admin_new_registration' => url('/admin/students'),
+            'admin_new_request', 'admin_payment_uploaded', 'admin_pending_attention' => url('/admin/requests/pending'),
+            'test_integration' => null,
+            default => url('/student/requests/history'),
+        };
+    }
+
+    /**
      * Immediately attempt delivery of a queued log entry. Runs inside the
      * queue worker (SendFcmPushNotification), never in a web request.
      */
@@ -64,6 +83,15 @@ class FcmPushService
 
         $tokens = FcmDevice::where('user_id', $log->user_id)->pluck('token')->all();
 
+        self::sendToTokens($log, $tokens);
+    }
+
+    /**
+     * Deliver a queued log entry to an explicit token list (used by the
+     * admin broadcast path, where the recipient set is computed by the job).
+     */
+    public static function sendToTokens(PushNotificationLog $log, array $tokens): void
+    {
         if ($tokens === []) {
             $log->update([
                 'status' => 'failed',
@@ -77,12 +105,18 @@ class FcmPushService
             // Use the shared Laravel Firebase client (configured in config/firebase.php).
             $messaging = app('firebase.messaging');
 
+            $clickAction = self::clickAction($log->type, $log->document_request_id);
+
             $message = CloudMessage::new()
                 ->withNotification(Notification::create($log->title, $log->body))
+                ->withWebpushConfig([
+                    'fcmOptions' => ['link' => $clickAction],
+                ])
                 ->withData([
                     'type' => $log->type,
                     'sender' => self::SENDER_NAME,
                     'document_request_id' => (string) ($log->document_request_id ?? ''),
+                    'click_action' => (string) (self::clickAction($log->type, $log->document_request_id) ?? ''),
                 ]);
 
             $report = $messaging->sendMulticast($message, $tokens);

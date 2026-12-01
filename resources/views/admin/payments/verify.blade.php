@@ -37,7 +37,7 @@
     </div>
 </div>
 
-<h2 style="margin-bottom:14px;font-size:16.5px;color:var(--magenta-darker)">Uploaded Receipt</h2>
+<h2 style="margin-bottom:14px;font-size:16.5px;color:var(--magenta-dark)">Uploaded Receipt</h2>
 
 <div class="card" style="margin-bottom:22px">
     @if ($payment->receipt_path)

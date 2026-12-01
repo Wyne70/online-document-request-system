@@ -39,7 +39,7 @@ function showWarning(seconds) {
     el.style.cssText = [
         'position:fixed', 'bottom:24px', 'right:24px', 'z-index:10000',
         'max-width:min(380px,90vw)', 'padding:14px 18px', 'border-radius:12px',
-        'background:linear-gradient(135deg,#72003F,#A0005A)', 'color:#fff',
+        'background:linear-gradient(135deg,#8E1558,#C21875)', 'color:#fff',
         'font-size:.85rem', 'font-weight:600', 'line-height:1.5',
         'box-shadow:0 10px 30px rgba(0,0,0,.25)',
     ].join(';');

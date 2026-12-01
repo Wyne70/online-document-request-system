@@ -11,6 +11,9 @@
         <h1>Administrator Dashboard</h1>
         <p>Overview of document requests, payment verifications, and student accounts across the system.</p>
     </div>
+    <div class="dash-welcome-vine" aria-hidden="true">
+        <x-motifs.vine :width="200" :height="120" style="opacity:.5" />
+    </div>
     <div class="welcome-actions">
         <a href="{{ route('admin.requests.index', ['status' => 'pending']) }}" class="btn btn-outline" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.4)">
             <x-icon name="clock" width="15" height="15" /> Pending Requests
@@ -160,7 +163,7 @@
     </div>
 </div>
 
--- Push notification delivery overview --}}
+{{-- Push notification delivery overview --}}
 <div class="stats-grid" style="margin-bottom: clamp(18px, 3vw, 28px)">
     <div class="stat-card">
         <div class="stat-icon si-primary"><x-icon name="bell" /></div>
@@ -237,3 +240,11 @@
     </div>
 </div>
 @endsection
+
+@push('styles')
+<style>
+    /* Botanical vine tucked into the welcome banner's right edge (motif A) */
+    .dash-welcome-vine{position:absolute;right:12px;bottom:-4px;pointer-events:none;z-index:0;opacity:.35}
+    @media (max-width: 700px){ .dash-welcome-vine{display:none} }
+</style>
+@endpush

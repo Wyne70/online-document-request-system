@@ -72,6 +72,10 @@ class PaymentController extends Controller
             'admin_remarks' => null,
         ]);
 
+        // Student + administrator push notifications (queued, after-commit).
+        \App\Models\StudentNotification::receiptUploaded($documentRequest);
+        \App\Services\AdminNotificationService::paymentUploaded($documentRequest);
+
         return redirect()
             ->route('student.requests.show', $documentRequest->id)
             ->with('success', 'Payment receipt uploaded successfully. It is now awaiting verification.');

@@ -36,7 +36,7 @@
     </div>
 </div>
 
-<h2 style="margin-bottom:14px;font-size:16.5px;color:var(--magenta-darker)">Payment Records</h2>
+<h2 style="margin-bottom:14px;font-size:16.5px;color:var(--magenta-dark)">Payment Records</h2>
 
 @forelse($request->payments as $payment)
     <div class="list-card">

@@ -87,6 +87,10 @@ class RegisterController extends Controller
             ])->save();
 
             // Create the student's academic profile.
+            // Fire-and-forget: administrators are told about the new account
+            // (no personal data in the push payload).
+            \App\Services\AdminNotificationService::newRegistration($user);
+
             $user->student()->create([
                 'student_number' => $validated['student_number'],
                 'course' => $validated['course'],

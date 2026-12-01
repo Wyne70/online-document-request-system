@@ -5,19 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>@yield('title', 'Student Dashboard') | Online Academic Document Request System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
     <link rel="stylesheet" href="{{ asset('css/design-identity.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
     <style>
-        body { overflow-x: hidden; }
+        body {
+            overflow-x: hidden;
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+        }
 
         .sidebar {
             position: fixed;
             top: 0; left: 0;
             width: var(--sidebar-width);
             height: 100vh;
-            background: linear-gradient(180deg, var(--dash-deep) 0%, var(--dash-primary) 100%);
-            color: var(--white);
+            background: #FFFFFF;
+            border-right: 1px solid var(--dash-border);
+            color: var(--dash-text);
             display: flex;
             flex-direction: column;
             overflow-y: auto;
@@ -25,43 +32,45 @@
             transition: transform .28s ease;
         }
 
-        /* Sidebar brand with arch motif */
+        /* Crimson brand strip along the sidebar's inner edge */
+        .sidebar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -1px;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--dash-primary), var(--dash-accent) 60%, var(--dash-olive));
+            pointer-events: none;
+        }
+
         .sidebar-brand {
             padding: 22px 18px;
-            border-bottom: 1px solid rgba(255,255,255,.12);
+            border-bottom: 1px solid var(--dash-border);
             display: flex;
             align-items: center;
             gap: 12px;
             position: relative;
             overflow: hidden;
         }
-        .sidebar-brand::before {
-            /* Subtle 8-point star lattice echoing the Arabic-inspired geometry */
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.08'%3E%3Cpath d='M24 3 30 18 45 24 30 30 24 45 18 30 3 24 18 18Z'/%3E%3Crect x='17' y='17' width='14' height='14'/%3E%3C/g%3E%3C/svg%3E");
-            background-size: 48px 48px;
-            pointer-events: none;
-        }
-        .sidebar-brand > * { position: relative; z-index: 1; }
         .sidebar-brand .logo {
             width: 42px;
             height: 48px;
-            border-radius: 10px 10px 12px 3px;   /* arch-like asymmetry */
-            background: rgba(255,255,255,.16);
+            border-radius: 8px;
+            background: var(--dash-bg);
+            border: 1px solid var(--dash-border);
             display: flex; align-items: center; justify-content: center;
             flex-shrink: 0;
-            color: #fff;
+            color: var(--dash-primary);
         }
         .sidebar-brand .logo svg { width: 22px; height: 22px; }
-        .sidebar-brand h2 { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
-        .sidebar-brand p { font-size: 11px; color: #F3C9DD; margin-top: 2px; }
+        .sidebar-brand h2 { font-size: 14.5px; font-weight: 800; line-height: 1.3; color: var(--dash-text); font-family: "Manrope", "Inter", sans-serif; }
+        .sidebar-brand p { font-size: 11px; color: var(--dash-muted); margin-top: 2px; }
 
         .sidebar-menu { padding: 16px 12px; flex: 1; }
         .menu-label {
             font-size: 10.5px;
-            color: rgba(255,255,255,.55);
+            color: var(--text-faint);
             font-weight: 700;
             margin: 18px 14px 8px;
             text-transform: uppercase;
@@ -73,25 +82,36 @@
             gap: 11px;
             padding: 11px 14px;
             margin-bottom: 3px;
-            border-radius: 10px 10px 10px 3px;
+            border-radius: 8px;
             font-size: clamp(0.78rem, 1.05vw, 0.875rem);
             font-weight: 500;
-            color: rgba(255,255,255,.82);
-            transition: background .15s, color .15s, transform .15s;
+            color: var(--dash-text);
+            transition: background .15s, color .15s;
             position: relative;
             min-width: 0;
         }
-        .sidebar-menu a svg { width: 18px; height: 18px; flex-shrink: 0; }
-        .sidebar-menu a:hover { background: rgba(255,255,255,.09); color: #fff; transform: translateX(2px); }
+        .sidebar-menu a svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--dash-muted); }
+        .sidebar-menu a:hover { background: var(--surface-alt); color: var(--dash-primary); }
+        .sidebar-menu a:hover svg { color: var(--dash-primary); }
         .sidebar-menu a.active {
-            background: var(--white);
+            background: var(--dash-soft);
             color: var(--dash-primary);
             font-weight: 700;
-            box-shadow: 0 2px 8px rgba(0,0,0,.18);
+        }
+        .sidebar-menu a.active svg { color: var(--dash-primary); }
+        .sidebar-menu a.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            border-radius: 999px;
+            background: var(--dash-primary);
         }
         .sidebar-menu a .badge-count {
             margin-left: auto;
-            background: var(--warning);
+            background: var(--dash-primary);
             color: #fff;
             font-size: 10.5px;
             font-weight: 700;
@@ -105,7 +125,7 @@
             flex-shrink: 0;
         }
 
-        .sidebar-logout { padding: 14px; border-top: 1px solid rgba(255,255,255,.12); }
+        .sidebar-logout { padding: 14px; border-top: 1px solid var(--dash-border); }
         .sidebar-logout button {
             width: 100%;
             display: flex;
@@ -114,8 +134,8 @@
             padding: 11px 14px;
             background: none;
             border: none;
-            border-radius: 10px 10px 10px 3px;
-            color: rgba(255,255,255,.82);
+            border-radius: 8px;
+            color: var(--dash-muted);
             cursor: pointer;
             font-size: 0.875rem;
             font-weight: 500;
@@ -123,9 +143,11 @@
             transition: background .15s, color .15s;
         }
         .sidebar-logout button svg { width: 18px; height: 18px; }
-        .sidebar-logout button:hover { background: rgba(220, 53, 69, .22); color: #fff; }
+        .sidebar-logout button:hover { background: var(--danger-bg); color: var(--danger-text); }
 
         .main-wrapper {
+            position: relative;
+            z-index: 1;
             margin-left: var(--sidebar-width);
             min-height: 100vh;
             display: flex;
@@ -135,7 +157,8 @@
 
         .topbar {
             height: 64px;
-            background: var(--white);
+            background: rgba(255, 255, 255, .92);
+            backdrop-filter: blur(6px);
             border-bottom: 1px solid var(--dash-border);
             display: flex;
             align-items: center;
@@ -148,8 +171,9 @@
         .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
         .topbar h3 {
             font-size: clamp(0.9rem, 1.4vw, 1.05rem);
-            font-weight: 700;
-            color: var(--dash-deep);
+            font-weight: 800;
+            color: var(--dash-text);
+            font-family: "Manrope", "Inter", sans-serif;
             overflow: hidden;
             text-overflow: ellipsis;
             min-width: 0;
@@ -160,7 +184,7 @@
         .bell-btn {
             position: relative;
             width: 40px; height: 40px;
-            border-radius: 11px 11px 11px 4px;
+            border-radius: 8px;
             border: 1.5px solid var(--dash-border);
             background: var(--white);
             color: var(--dash-muted);
@@ -169,7 +193,7 @@
             transition: border-color .15s, color .15s, background .15s;
         }
         .bell-btn svg { width: 18px; height: 18px; }
-        .bell-btn:hover { border-color: var(--dash-accent); color: var(--dash-primary); background: var(--dash-soft); }
+        .bell-btn:hover { border-color: var(--dash-primary); color: var(--dash-primary); background: var(--dash-soft); }
         .bell-btn .bell-badge {
             position: absolute;
             top: -5px; right: -5px;
@@ -191,18 +215,18 @@
             gap: 10px;
             background: none;
             border: 1.5px solid transparent;
-            border-radius: 11px;
+            border-radius: 8px;
             padding: 5px 10px 5px 5px;
             cursor: pointer;
             font-family: inherit;
             transition: background .15s, border-color .15s;
             min-width: 0;
         }
-        .user-menu-btn:hover { background: var(--dash-soft); border-color: var(--dash-border); }
+        .user-menu-btn:hover { background: var(--surface-alt); border-color: var(--dash-border); }
         .avatar {
             width: 36px; height: 36px;
-            border-radius: 50% 50% 50% 6px;
-            background: linear-gradient(135deg, var(--dash-accent) 0%, var(--dash-primary) 100%);
+            border-radius: 8px;
+            background: var(--dash-primary);
             color: #fff;
             display: flex; align-items: center; justify-content: center;
             font-weight: 700;
@@ -227,8 +251,8 @@
             width: 230px;
             background: var(--white);
             border: 1px solid var(--dash-border);
-            border-radius: 14px 14px 14px 4px;
-            box-shadow: 0 10px 32px rgba(114, 0, 63, .16);
+            border-radius: 12px;
+            box-shadow: 0 10px 32px rgba(41, 35, 42, .14);
             padding: 8px;
             display: none;
             z-index: 600;
@@ -241,7 +265,7 @@
             display: flex; align-items: center; gap: 10px;
             width: 100%;
             padding: 9px 12px;
-            border-radius: 9px 9px 9px 3px;
+            border-radius: 8px;
             font-size: 0.8125rem;
             color: var(--dash-text);
             background: none; border: none;
@@ -251,7 +275,7 @@
             transition: background .12s;
         }
         .user-dropdown a svg, .user-dropdown button svg { width: 16px; height: 16px; flex-shrink: 0; }
-        .user-dropdown a:hover, .user-dropdown button:hover { background: var(--dash-soft); color: var(--dash-primary); }
+        .user-dropdown a:hover, .user-dropdown button:hover { background: var(--surface-alt); color: var(--dash-primary); }
 
         .content {
             padding: clamp(18px, 3vw, 28px);
@@ -263,7 +287,7 @@
         .sidebar-backdrop {
             display: none;
             position: fixed; inset: 0;
-            background: rgba(41, 33, 42, .5);
+            background: rgba(41, 35, 42, .45);
             z-index: 900;
         }
         .sidebar-backdrop.show { display: block; }
@@ -272,7 +296,7 @@
             display: none;
             background: none;
             border: 1.5px solid var(--dash-border);
-            border-radius: 10px 10px 10px 3px;
+            border-radius: 8px;
             width: 40px; height: 40px;
             cursor: pointer;
             color: var(--dash-primary);
@@ -306,13 +330,14 @@
 <body>
     <a href="#studentMain" class="skip-link">Skip to main content</a>
 
+    <x-animated-bg />
+
     <aside class="sidebar" id="sidebar" aria-label="Student navigation">
         <div class="sidebar-brand">
             @php $logoPath = 'images/msu-tcto-logo.png'; @endphp
             @if (file_exists(public_path($logoPath)))
                 <img src="{{ asset($logoPath) }}" alt="MSU-TCTO Official Logo"
-                     style="width:42px;height:48px;object-fit:contain;background:rgba(255,255,255,.9);
-                            border-radius:10px 10px 12px 3px;padding:3px">
+                     style="width:42px;height:48px;object-fit:contain;padding:3px">
             @else
                 <span class="logo" aria-hidden="true"
                       style="font-size:13px;font-weight:800">MSU</span>

@@ -37,6 +37,10 @@ class DocumentRequestService
 
             StudentNotification::requestSubmitted($request);
 
+            // Fire-and-forget: administrators are told about the new request
+            // (no student details in the push payload).
+            \App\Services\AdminNotificationService::newRequest($request);
+
             return $request;
         });
     }
@@ -116,6 +120,10 @@ class DocumentRequestService
             if ($smsType !== null) {
                 \App\Jobs\SendSmsNotification::dispatch($request->id, $smsType);
             }
+        }
+
+        if ($statusChanged && $status === 'processing') {
+            StudentNotification::processingStarted($request->fresh());
         }
 
         if ($statusChanged && $status === 'ready_for_release') {

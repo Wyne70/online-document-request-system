@@ -78,5 +78,8 @@ USER www-data
 
 EXPOSE 10000
 
-# Run migrations and idempotent seeders before starting Laravel
-CMD ["sh", "-c", "php artisan migrate --force && php artisan db:seed --force && exec php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
+# Run migrations and idempotent seeders, then start:
+#   1. the Laravel HTTP server (the Render web service), and
+#   2. a database queue worker in the background so queued jobs
+#      (FCM pushes, SMS notifications) actually execute on Render.
+CMD ["sh", "-c", "php artisan migrate --force && php artisan db:seed --force && (php artisan queue:work --tries=3 --max-time=3600 > storage/logs/queue-worker.log 2>&1 &) && exec php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]

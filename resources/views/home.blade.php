@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $contact['university_name'] }} | Online Academic Document Request System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
     <link rel="stylesheet" href="{{ asset('css/design-identity.css') }}">
     <style>
@@ -21,7 +24,7 @@
             flex-wrap: wrap;
             gap: 10px;
         }
-        .navbar .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--magenta-darker); }
+        .navbar .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--magenta-dark); }
         .navbar .brand-logo {
             width: 40px; height: 40px;
             border-radius: 12px;
@@ -61,6 +64,15 @@
             margin: 0 auto;
             width: 100%;
         }
+        /* Botanical vine, bottom-left of the hero photo (motif A) */
+        .hero-vine {
+            position: absolute;
+            left: 2%;
+            bottom: 46px;
+            opacity: .55;
+            pointer-events: none;
+            z-index: 0;
+        }
         .hero .dsg-tri-ribbon {
             position: absolute;
             left: 0;
@@ -82,10 +94,11 @@
             margin-bottom: 24px;
         }
         .hero .hero-brand {
+            font-family: "Manrope", "Inter", sans-serif;
             font-size: clamp(15px, 2vw, 18px);
             font-weight: 800;
             letter-spacing: 3px;
-            color: #FBD5E9;
+            color: rgba(255,255,255,.85);
             margin-bottom: 10px;
         }
         .hero .hero-system {
@@ -95,6 +108,7 @@
             margin-bottom: 26px;
         }
         .hero h1 {
+            font-family: "Manrope", "Inter", sans-serif;
             font-size: clamp(30px, 4.6vw, 52px);
             font-weight: 800;
             margin-bottom: 20px;
@@ -110,13 +124,14 @@
             line-height: 1.7;
             text-shadow: 0 1px 8px rgba(0,0,0,.35);
         }
+        body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
         .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
         .hero-actions .btn-lg {
             min-width: 180px;
             box-shadow: 0 6px 20px rgba(0,0,0,.28);
         }
         .hero-actions .btn-lg.btn-white { background: #fff; color: var(--magenta-dark); }
-        .hero-actions .btn-lg.btn-white:hover { background: var(--magenta-light); color: var(--magenta-darker); }
+        .hero-actions .btn-lg.btn-white:hover { background: var(--magenta-light); color: var(--magenta-dark); }
         .hero-actions .btn-lg.btn-outline { color: #fff; border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.1); backdrop-filter: blur(4px); }
         .hero-actions .btn-lg.btn-outline:hover { background: rgba(255,255,255,.22); border-color: #fff; }
         .hero-stats {
@@ -148,31 +163,76 @@
             display: block;
             margin-bottom: 8px;
         }
-        .section-title h2 { font-size: clamp(22px, 3.4vw, 28px); font-weight: 800; color: var(--magenta-darker); margin-bottom: 8px; letter-spacing: -0.02em; }
+        .section-title h2 { font-size: clamp(22px, 3.4vw, 28px); font-weight: 800; color: var(--magenta-dark); margin-bottom: 8px; letter-spacing: -0.02em; }
         .section-title p { color: var(--text-muted); font-size: 14.5px; }
 
-        /* Features & benefits */
-        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; max-width: 1120px; margin: 0 auto; }
-        .feature-card {
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 26px 24px;
-            box-shadow: var(--shadow-sm);
-            transition: transform .18s ease, box-shadow .18s ease;
+        /* ==========================================================
+           Features & benefits — editorial numbered list
+           Hairline dividers + one hairline outline per item; no cards.
+           ========================================================== */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: clamp(36px, 6vw, 84px);
+            row-gap: clamp(26px, 4vw, 40px);
+            max-width: 1120px;
+            margin: 0 auto;
         }
-        .feature-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+        .feature-item {
+            position: relative;
+            display: grid;
+            grid-template-columns: 44px 1fr;
+            column-gap: 18px;
+            padding-top: 22px;
+            border-top: 1px solid var(--border);
+        }
+        /* Numeric marker — quiet charcoal, not crimson */
+        .feature-item::after {
+            content: counter(step, decimal-leading-zero);
+            counter-increment: step;
+            position: absolute;
+            top: 22px;
+            right: 0;
+            font-family: "Manrope", "Inter", sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            color: var(--text-faint);
+        }
+        .features { counter-reset: step; }
+        /* Icon tile — single thin outline, consistent sizing/stroke */
         .feature-icon {
-            width: 46px; height: 46px;
-            border-radius: 12px;
-            background: var(--magenta-light);
-            color: var(--magenta-dark);
+            width: 44px; height: 44px;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            background: var(--white);
+            color: var(--magenta);
             display: flex; align-items: center; justify-content: center;
-            font-size: 20px;
-            margin-bottom: 14px;
         }
-        .feature-card h3 { color: var(--magenta-darker); font-size: 15px; margin-bottom: 7px; font-weight: 700; }
-        .feature-card p { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+        .feature-icon svg { width: 20px; height: 20px; }
+        .feature-item h3 {
+            font-family: "Manrope", "Inter", sans-serif;
+            color: var(--charcoal);
+            font-size: 15.5px;
+            margin: 0 0 7px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        /* Crimson keyline under each heading — small, rhythmic accent */
+        .feature-item h3::after {
+            content: "";
+            display: block;
+            width: 26px;
+            height: 2px;
+            margin-top: 8px;
+            background: var(--magenta);
+        }
+        .feature-item p { font-size: 13px; color: var(--text-muted); line-height: 1.7; max-width: 40ch; }
+
+        @media (max-width: 860px) {
+            .features { grid-template-columns: 1fr; column-gap: 0; }
+            .feature-item { max-width: 480px; }
+        }
 
         .doc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1120px; margin: 0 auto; }
         .doc-card {
@@ -194,7 +254,7 @@
             font-size: 21px;
             margin-bottom: 16px;
         }
-        .doc-card h3 { color: var(--magenta-darker); font-size: 16.5px; margin-bottom: 9px; font-weight: 700; }
+        .doc-card h3 { color: var(--magenta-dark); font-size: 16.5px; margin-bottom: 9px; font-weight: 700; }
         .doc-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; min-height: 38px; }
         .doc-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--magenta-dark); border-top: 1px dashed var(--border-strong); padding-top: 14px; }
         .doc-meta span:last-child { color: var(--text-muted); font-weight: 600; }
@@ -218,9 +278,9 @@
             font-weight: 800; font-size: 18px;
             display: flex; align-items: center; justify-content: center;
             margin: 0 auto 16px;
-            box-shadow: 0 3px 10px rgba(194, 24, 117, .3);
+            box-shadow: 0 3px 10px rgba(165, 34, 50, .28);
         }
-        .step h3 { font-size: 14.5px; color: var(--magenta-darker); margin-bottom: 8px; font-weight: 700; }
+        .step h3 { font-size: 14.5px; color: var(--magenta-dark); margin-bottom: 8px; font-weight: 700; }
         .step p { font-size: 13px; color: var(--text-muted); }
 
         .faq { max-width: 780px; margin: 0 auto; }
@@ -235,7 +295,7 @@
             padding: 17px 20px;
             font-size: 14.5px;
             font-weight: 600;
-            color: var(--magenta-darker);
+            color: var(--magenta-dark);
             cursor: pointer;
             list-style: none;
             display: flex;
@@ -267,8 +327,10 @@
             mix-blend-mode: multiply;
         }
         .cta-band-content { position: relative; z-index: 1; }
+        .cta-band-corner { position: absolute; right: 0; bottom: 0; opacity: .35; pointer-events: none; z-index: 0; }
+        @media (max-width: 700px) { .cta-band-corner { display: none; } }
         .cta-band h2 { font-size: 25px; font-weight: 800; margin-bottom: 10px; }
-        .cta-band p { color: #FBD5E9; margin-bottom: 24px; font-size: 14.5px; }
+        .cta-band p { color: rgba(255,255,255,.85); margin-bottom: 24px; font-size: 14.5px; }
 
         .announcement {
             max-width: 900px; margin: -26px auto 34px;
@@ -294,7 +356,7 @@
         .contact-card h3 { color: var(--magenta-dark); font-size: 12px; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 10px; }
         .contact-card p { font-size: 13.5px; color: var(--text); }
 
-        footer { background: var(--magenta-darker); color: #E9BBD6; text-align: center; padding: 30px 6% 0; font-size: 13px; margin-top: 64px; }
+        footer { background: var(--magenta-dark); color: rgba(255,255,255,.65); text-align: center; padding: 30px 6% 0; font-size: 13px; margin-top: 64px; }
         footer strong { color: #fff; }
         footer .dsg-tri-ribbon {
             display: flex;
@@ -339,6 +401,7 @@
             }
             .hero p { max-width: 92%; }
             .hero-stats div { padding: 10px 18px; }
+            .hero-vine { display: none; }
             .cta-band img.dsg-diamond-accent { display: none; }
             footer .dsg-weave { display: none; }
             footer .dsg-tri-ribbon .dsg-tri-band { max-width: 130px; }
@@ -361,6 +424,8 @@
     </style>
 </head>
 <body>
+
+<x-animated-bg />
 
 <nav class="navbar" aria-label="Main navigation">
     <a href="{{ route('home') }}" class="brand">
@@ -405,6 +470,11 @@
             <div><strong>Online</strong><span>24/7 Requests</span></div>
             <div><strong>Secure</strong><span>Payment Verification</span></div>
         </div>
+    </div>
+
+    <!-- Botanical vine along the hero's bottom-left (motif A) -->
+    <div class="hero-vine" aria-hidden="true">
+        <x-motifs.vine :width="300" :height="180" />
     </div>
 
     <!-- Institutional triangular ribbon along the hero bottom edge -->
@@ -457,25 +527,33 @@
         <p>Built to make requesting academic documents simple, transparent, and secure.</p>
     </div>
     <div class="features">
-        <div class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🕐</div>
-            <h3>Request Anytime, Anywhere</h3>
-            <p>No more long queues — submit your document requests 24/7 from any device with internet access.</p>
+        <div class="feature-item">
+            <div class="feature-icon" aria-hidden="true"><x-icon name="globe" /></div>
+            <div>
+                <h3>Request Anytime, Anywhere</h3>
+                <p>No more long queues — submit your document requests 24/7 from any device with internet access.</p>
+            </div>
         </div>
-        <div class="feature-card">
-            <div class="feature-icon" aria-hidden="true">📌</div>
-            <h3>Real-Time Status Tracking</h3>
-            <p>Follow every request from submission to release using your reference number and dashboard.</p>
+        <div class="feature-item">
+            <div class="feature-icon" aria-hidden="true"><x-icon name="route" /></div>
+            <div>
+                <h3>Real-Time Status Tracking</h3>
+                <p>Follow every request from submission to release using your reference number and dashboard.</p>
+            </div>
         </div>
-        <div class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🔒</div>
-            <h3>Secure Payment Verification</h3>
-            <p>Upload payment receipts safely. Every payment is reviewed and verified by the registrar's office.</p>
+        <div class="feature-item">
+            <div class="feature-icon" aria-hidden="true"><x-icon name="shieldcheck" /></div>
+            <div>
+                <h3>Secure Payment Verification</h3>
+                <p>Upload payment receipts safely. Every payment is reviewed and verified by the registrar's office.</p>
+            </div>
         </div>
-        <div class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🔔</div>
-            <h3>Instant Notifications</h3>
-            <p>Get notified the moment your payment is verified, your document is processed, or it is ready for release.</p>
+        <div class="feature-item">
+            <div class="feature-icon" aria-hidden="true"><x-icon name="bellring" /></div>
+            <div>
+                <h3>Instant Notifications</h3>
+                <p>Get notified the moment your payment is verified, your document is processed, or it is ready for release.</p>
+            </div>
         </div>
     </div>
 </section>
@@ -533,6 +611,9 @@
 <section class="section" style="padding-top:0">
     <div class="cta-band">
         <img src="{{ asset('images/design/design-pattern-3.jpg') }}" alt="" aria-hidden="true" class="dsg-diamond-accent">
+        <div class="cta-band-corner" aria-hidden="true">
+            <x-motifs.corner-motif :size="110" />
+        </div>
         <div class="cta-band-content">
         <h2>Ready to request your academic documents?</h2>
         <p>Create your student account or log in to get started — it only takes a minute.</p>

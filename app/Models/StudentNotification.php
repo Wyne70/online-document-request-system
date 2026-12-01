@@ -19,6 +19,9 @@ use Illuminate\Contracts\Auth\Authenticatable;
  */
 class StudentNotification
 {
+    /** Branding applied to every student push notification. */
+    public const SENDER_NAME = 'MSU-TCTO Registrar';
+
     /**
      * Notify the student that a request was submitted successfully.
      */
@@ -124,6 +127,44 @@ class StudentNotification
             'payment_rejected',
             'MSU-TCTO Registrar',
             'Your payment could not be verified and requires attention. Please log in to review the details.'
+        );
+    }
+
+    /**
+     * Notify the student that their payment receipt was uploaded and is
+     * awaiting verification. Fired by PaymentController@upload.
+     */
+    public static function receiptUploaded(DocumentRequest $request): void
+    {
+        self::send($request, RequestSubmitted::class, [
+            'title' => 'Receipt Uploaded',
+            'message' => "Your payment receipt for {$request->reference_no} was received and is awaiting verification by the registrar.",
+        ]);
+
+        PushBridge::push(
+            $request,
+            'receipt_uploaded',
+            self::SENDER_NAME,
+            'Your payment receipt was uploaded and is awaiting verification. Please log in to check the details.'
+        );
+    }
+
+    /**
+     * Notify the student that processing of their request has started.
+     * Fired when the admin sets status to 'processing'.
+     */
+    public static function processingStarted(DocumentRequest $request): void
+    {
+        self::send($request, RequestApproved::class, [
+            'title' => 'Processing Started',
+            'message' => "Your request {$request->reference_no} is now being processed. We'll notify you once it is ready for release.",
+        ]);
+
+        PushBridge::push(
+            $request,
+            'processing_started',
+            self::SENDER_NAME,
+            'Your academic document request is now being processed. Please log in to check the details.'
         );
     }
 

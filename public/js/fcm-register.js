@@ -3,7 +3,26 @@
 
 import { enableNotifications, disableNotifications, checkStatus } from './firebase-init.js';
 
+/**
+ * Auto re-registration: if the user has ALREADY granted notification
+ * permission (e.g. returning on a new device or after a token refresh),
+ * silently re-register with the backend so tokens stay fresh. Never
+ * prompts — the browser blocks permission prompts without a user gesture.
+ */
+async function autoRegister() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+        const status = await checkStatus();
+        if (!status.enabled) {
+            await enableNotifications(); // permission already granted — no prompt
+        }
+    } catch (err) {
+        console.warn('[FCM] auto re-registration skipped:', err.message);
+    }
+}
+
 async function init() {
+    autoRegister();
     const buttons = document.querySelectorAll('[data-fcm-toggle]');
     if (!buttons.length) return;
 

@@ -17,6 +17,11 @@ class DashboardController extends Controller
      */
     public function index(): View
     {
+        // Throttled (max 1/hour) push reminder about pending work requiring
+        // attention — only when an admin actually opens the dashboard.
+        if ((DocumentRequest::where('status', 'pending')->count() + Payment::where('status', 'pending')->count()) > 0) {
+            \App\Services\AdminNotificationService::pendingAttention();
+        }
         $totalStudents = Student::count();
         $totalRequests = DocumentRequest::count();
         $pendingRequests = DocumentRequest::where('status', 'pending')->count();

@@ -1,11 +1,79 @@
 /* ==========================================================================
    MSU-TCTO — Shared Design Identity Assets
-   Based on three institutional reference images:
-     design-pattern-1.jpg : red geometric triangular border band (horizontal)
-     design-pattern-2.jpg : red & white woven ethnic band (vertical)
-     design-pattern-3.jpg : crimson diamond halftone fade (vertical)
+   Four signature cultural elements used as decoration only:
+     A. Botanical vine with red trumpet blossoms (inline SVG component)
+     B. Vertical geometric folk-embroidery border  (inline SVG component)
+     C. Corner geometric folk-embroidery motif     (inline SVG component)
+     D. Sawtooth geometric embroidery border       (inline SVG component)
+   Plus legacy institutional pattern images:
+     design-pattern-1.jpg : red geometric triangular border band
+     design-pattern-2.jpg : red & white woven ethnic band
+     design-pattern-3.jpg : magenta diamond halftone fade
    All usages are decorative, non-interactive, and responsive.
    ========================================================================== */
+
+/* ---- A. Botanical vine with red trumpet blossoms (inline SVG) ---------- */
+
+.dsg-vine {
+    color: var(--magenta, #C21875);
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Wraps a vine illustration in a panel corner with breathing room */
+.dsg-vine-slot {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    line-height: 0;
+}
+
+.dsg-vine-slot svg { display: block; }
+
+/* ---- B. Vertical folk-embroidery border (inline SVG) ------------------ */
+
+.dsg-emb-border {
+    pointer-events: none;
+    user-select: none;
+    line-height: 0;
+    flex-shrink: 0;
+}
+
+.dsg-emb-border svg { display: block; height: 100%; }
+
+/* ---- C. Corner folk-embroidery motif (inline SVG) --------------------- */
+
+.dsg-corner-motif {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    user-select: none;
+    line-height: 0;
+    z-index: 0;
+    opacity: .9;
+}
+
+.dsg-corner-motif svg { display: block; }
+
+/* ---- D. Sawtooth embroidery border (inline SVG) ----------------------- */
+
+.dsg-sawtooth {
+    pointer-events: none;
+    user-select: none;
+    line-height: 0;
+    flex-shrink: 0;
+}
+
+.dsg-sawtooth svg { display: block; height: 100%; }
+
+/* --------------------------------------------------------------------------
+   1. Triangular border band (design-pattern-1)
+   A repeating horizontal institutional ribbon. The source image is a motif
+   band centered on a white field; the strip below shows the motif at its
+   original scale (background-size preserves the 458x458 source ratio).
+   -------------------------------------------------------------------------- */
 
 /* --------------------------------------------------------------------------
    1. Triangular border band (design-pattern-1)
@@ -98,11 +166,11 @@
 .dsg-page-band {
     position: relative;
     overflow: hidden;
-    border: 1px solid var(--border, #F0DCE8);
+    border: 1px solid var(--border, #E7E4DB);
     border-radius: 14px;
     background:
         linear-gradient(90deg, rgba(253, 242, 248, 0) 55%, rgba(253, 242, 248, .9) 100%),
-        var(--surface-alt, #FDF2F8);
+        var(--surface-alt, #F1F1EF);
     padding: 20px 24px;
     margin-bottom: 24px;
 }
@@ -120,7 +188,7 @@
     opacity: .4;
 }
 
-/* Welcome banner on dashboards (dark magenta with diamond fade) */
+/* Welcome banner on dashboards (deep magenta with diamond fade) */
 .dsg-welcome-banner {
     position: relative;
     overflow: hidden;
@@ -132,7 +200,7 @@
     margin-bottom: 24px;
     padding: 26px 28px;
     border-radius: 16px;
-    background: linear-gradient(135deg, var(--magenta-darker) 0%, var(--magenta-dark) 100%);
+    background: linear-gradient(135deg, var(--magenta-dark, #8E1558) 0%, var(--magenta, #C21875) 100%);
     color: #fff;
 }
 
@@ -166,7 +234,7 @@
 }
 
 .dsg-welcome-banner .dsg-welcome-content p {
-    color: #FBD5E9;
+    color: rgba(255, 255, 255, .85);
     font-size: 13.5px;
     margin: 0;
 }

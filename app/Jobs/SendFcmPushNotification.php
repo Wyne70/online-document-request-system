@@ -34,6 +34,18 @@ class SendFcmPushNotification implements ShouldQueue
             return;
         }
 
+        // Admin-broadcast events fan out to every administrator account;
+        // student events stay on the log row's own user.
+        if (str_starts_with($log->type, 'admin_')) {
+            $log->loadMissing('user');
+            $tokens = App\Models\FcmDevice::whereIn('user_id',
+                \App\Models\User::where('role', 'admin')->pluck('id')
+            )->pluck('token')->all();
+
+            FcmPushService::sendToTokens($log, $tokens);
+            return;
+        }
+
         FcmPushService::sendQueuedLog($log);
     }
 }

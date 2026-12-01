@@ -10,27 +10,31 @@
     <div class="auth-brand" style="text-align:center;margin-bottom:22px">
         @php $logoPath = 'images/msu-tcto-logo.png'; @endphp
         @if (file_exists(public_path($logoPath)))
+            {{-- Official MSU-TCTO seal — original proportions, never stretched.
+                 On the white card it sits directly; no fake recreation. --}}
             <img src="{{ asset($logoPath) }}" alt="MSU-TCTO Official Logo"
-                 style="width:72px;height:72px;object-fit:contain;margin:0 auto 10px">
+                 style="width:84px;height:auto;max-height:96px;object-fit:contain;
+                        margin:0 auto 12px;display:block">
         @else
+            {{-- Graceful placeholder until the official seal is provided --}}
             <div aria-hidden="true"
-                 style="width:72px;height:72px;margin:0 auto 10px;border-radius:50% 50% 50% 8px;
-                        background:linear-gradient(135deg,#72003F,#A0005A);color:#fff;
-                        display:flex;align-items:center;justify-content:center;
-                        font-weight:800;font-size:15px;letter-spacing:.5px">
+                 style="width:76px;height:76px;margin:0 auto 12px;border-radius:50%;
+                        border:1.5px solid var(--magenta,#C21875);color:var(--magenta,#C21875);
+                        background:var(--white);display:flex;align-items:center;justify-content:center;
+                        font-family:'Manrope','Inter',sans-serif;font-weight:800;font-size:15px;letter-spacing:.5px">
                 MSU
             </div>
         @endif
-        <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:var(--magenta-darker)">MSU-TCTO</div>
-        <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;line-height:1.5;max-width:280px;margin-left:auto;margin-right:auto">
+        <div style="font-family:'Manrope','Inter',sans-serif;font-size:13px;font-weight:800;letter-spacing:2.4px;color:var(--charcoal)">MSU-TCTO</div>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;line-height:1.5;max-width:280px;margin-left:auto;margin-right:auto">
             Online Academic Document Request and Processing System
         </div>
     </div>
 
     <h1>Welcome Back!</h1>
     <p class="auth-sub">
-        Access your account to conveniently request and monitor
-        your academic documents online.
+        Access your academic document requests through a convenient,
+        secure, and transparent online portal.
     </p>
 
     <form method="POST" action="{{ route('login.submit') }}" data-loading>

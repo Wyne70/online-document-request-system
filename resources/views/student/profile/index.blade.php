@@ -15,7 +15,7 @@
         <span class="avatar" style="width:58px;height:58px;font-size:22px;background:rgba(255,255,255,.2);box-shadow:0 2px 10px rgba(0,0,0,.2)" aria-hidden="true">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
         <div>
             <strong style="font-size:17px;display:block">{{ $user->name }}</strong>
-            <span style="font-size:13px;color:#E9BBD6">{{ $user->email }}</span>
+            <span style="font-size:13px;color:rgba(255,255,255,.75)">{{ $user->email }}</span>
         </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;padding:18px 24px">

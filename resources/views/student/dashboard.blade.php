@@ -11,6 +11,9 @@
         <h1>Welcome, {{ auth()->user()->name }} 👋</h1>
         <p>Manage your academic document requests — submit new requests, upload payment receipts, and track progress in real time.</p>
     </div>
+    <div class="dash-welcome-vine" aria-hidden="true">
+        <x-motifs.vine :width="200" :height="120" style="opacity:.5" />
+    </div>
     <div class="welcome-actions">
         <a href="{{ route('student.requests.create') }}" class="btn btn-white">
             <x-icon name="plus" width="16" height="16" /> Request a Document
@@ -200,35 +203,22 @@
 
 @push('styles')
 <style>
-    .fcm-bell-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;background:var(--magenta,#72003F);color:#fff;font-size:.7rem;font-weight:800;vertical-align:middle}
-    .fcm-notif-item{display:flex;gap:12px;align-items:flex-start;padding:14px clamp(16px,2.5vw,24px);border-bottom:1px solid var(--dash-border,#eee)}
-    .fcm-notif-item:last-child{border-bottom:none}
-    .fcm-notif-item.is-unread{background:linear-gradient(90deg,rgba(160,0,90,.05),transparent 60%)}
-    .fcm-notif-dot{width:8px;height:8px;margin-top:7px;border-radius:50%;background:transparent;flex-shrink:0}
-    .fcm-notif-item.is-unread .fcm-notif-dot{background:var(--magenta,#72003F)}
-    .fcm-mark-read{border:1px solid var(--dash-border,#ddd);background:none;border-radius:8px;width:28px;height:28px;cursor:pointer;color:var(--dash-muted);font-size:.8rem;flex-shrink:0}
-    .fcm-mark-read:hover{border-color:var(--magenta,#72003F);color:var(--magenta,#72003F)}
-    .fcm-toast{position:fixed;bottom:24px;right:24px;z-index:9999;max-width:min(420px,90vw);padding:14px 18px;border-radius:12px;color:#fff;font-size:.85rem;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(12px);transition:all .3s ease}
-    .fcm-toast.is-visible{opacity:1;transform:translateY(0)}
-    .fcm-toast--success{background:#1c7c40}
-    .fcm-toast--error{background:#9c1f1f}
-</style>
-@endpush
+    /* Botanical vine tucked into the welcome banner's right edge (motif A) */
+    .dash-welcome-vine{position:absolute;right:12px;bottom:-4px;pointer-events:none;z-index:0;opacity:.35}
+    @media (max-width: 700px){ .dash-welcome-vine{display:none} }
 
-@push('styles')
-<style>
-    .fcm-bell-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;background:var(--magenta,#72003F);color:#fff;font-size:.7rem;font-weight:800;vertical-align:middle}
+    .fcm-bell-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;background:var(--dash-primary);color:#fff;font-size:.7rem;font-weight:800;vertical-align:middle}
     .fcm-notif-item{display:flex;gap:12px;align-items:flex-start;padding:14px clamp(16px,2.5vw,24px);border-bottom:1px solid var(--dash-border,#eee)}
     .fcm-notif-item:last-child{border-bottom:none}
-    .fcm-notif-item.is-unread{background:linear-gradient(90deg,rgba(160,0,90,.05),transparent 60%)}
+    .fcm-notif-item.is-unread{background:linear-gradient(90deg,rgba(194,24,117,.05),transparent 60%)}
     .fcm-notif-dot{width:8px;height:8px;margin-top:7px;border-radius:50%;background:transparent;flex-shrink:0}
-    .fcm-notif-item.is-unread .fcm-notif-dot{background:var(--magenta,#72003F)}
+    .fcm-notif-item.is-unread .fcm-notif-dot{background:var(--dash-primary)}
     .fcm-mark-read{border:1px solid var(--dash-border,#ddd);background:none;border-radius:8px;width:28px;height:28px;cursor:pointer;color:var(--dash-muted);font-size:.8rem;flex-shrink:0}
-    .fcm-mark-read:hover{border-color:var(--magenta,#72003F);color:var(--magenta,#72003F)}
+    .fcm-mark-read:hover{border-color:var(--dash-primary);color:var(--dash-primary)}
     .fcm-toast{position:fixed;bottom:24px;right:24px;z-index:9999;max-width:min(420px,90vw);padding:14px 18px;border-radius:12px;color:#fff;font-size:.85rem;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(12px);transition:all .3s ease}
     .fcm-toast.is-visible{opacity:1;transform:translateY(0)}
     .fcm-toast--success{background:#1c7c40}
-    .fcm-toast--error{background:#9c1f1f}
+    .fcm-toast--error{background:#8E1558}
 </style>
 @endpush
 
