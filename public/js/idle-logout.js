@@ -1,9 +1,11 @@
-// Client-side idle logout (matches SessionIdleTimeout middleware: 300 s).
-// Mouse moves, keys, scroll, clicks and touches all reset the timer.
-// The server-side middleware is authoritative; this just gives a friendly
-// timed redirect instead of a dead link when the session dies mid-page.
+// Client-side idle logout (matches SessionIdleTimeout middleware).
+// The real limit is rendered by the server into <meta name="idle-limit-seconds">
+// so the two always agree. Mouse moves, keys, scroll, clicks and touches all
+// reset the timer. This only logs out THIS device — other devices are unaffected.
 
-const IDLE_LIMIT_MS = 5 * 60 * 1000;
+const IDLE_LIMIT_MS = (parseInt(
+    document.querySelector('meta[name="idle-limit"]')?.content || '1800', 10
+) || 1800) * 1000;
 
 let lastActivity = Date.now();
 let warned = false;

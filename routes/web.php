@@ -51,6 +51,11 @@ Route::middleware('guest')->group(function () {
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
 
+    // Dedicated administrator login (separate URL, separate page).
+    // Same users table; only role=admin accounts may authenticate.
+    Route::get('/admin/login', [\App\Http\Controllers\Auth\AdminLoginController::class, 'showLoginForm'])->name('admin.login');
+    Route::post('/admin/login', [\App\Http\Controllers\Auth\AdminLoginController::class, 'login'])->name('admin.login.submit');
+
     // Social OAuth (Google / Facebook) — guest-only, manual user action required
     Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])
         ->whereIn('provider', ['google', 'facebook'])->name('social.redirect');
@@ -111,6 +116,8 @@ Route::prefix('admin')
         Route::get('/students', [StudentController::class, 'index'])->name('students.index');
         Route::get('/students/{id}', [StudentController::class, 'show'])->whereNumber('id')->name('students.show');
         Route::put('/students/{id}', [StudentController::class, 'update'])->whereNumber('id')->name('students.update');
+        Route::post('/students/{id}/deactivate', [StudentController::class, 'deactivate'])->whereNumber('id')->name('students.deactivate');
+        Route::post('/students/{id}/reactivate', [StudentController::class, 'reactivate'])->whereNumber('id')->name('students.reactivate');
 
         // User Accounts
         Route::get('/users', [UserController::class, 'index'])->name('users.index');

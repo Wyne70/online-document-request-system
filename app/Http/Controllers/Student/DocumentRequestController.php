@@ -47,6 +47,15 @@ class DocumentRequestController extends Controller
      */
     public function store(Request $request)
     {
+        // Server-side office-hours enforcement (Asia/Manila, Mon–Fri 7:30–17:00).
+        // Tracking, history, and admin processing are NOT restricted.
+        if (! \App\Services\RequestScheduleService::isOpen()) {
+            return back()
+                ->withInput()
+                ->with('error', \App\Services\RequestScheduleService::closedMessage()
+                    . ' Next available: ' . \App\Services\RequestScheduleService::nextWindowLabel() . '.');
+        }
+
         $validated = $request->validate([
             'document_type_id' => ['required', 'integer', 'exists:document_types,id,is_active,1'],
             'purpose' => ['required', 'string', 'min:5', 'max:255'],

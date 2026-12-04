@@ -13,10 +13,35 @@
 
 <div class="page-heading" style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
     <div>
-        <h1>{{ $student->user?->name ?? '—' }}</h1>
+        <h1 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            {{ $student->user?->name ?? '—' }}
+            <span class="status-badge {{ ($student->user?->status ?? 'active') === 'active' ? 'st-completed' : 'st-rejected' }}"
+                  style="font-size:11px">{{ ($student->user?->status ?? 'active') === 'active' ? '● Active' : '● Deactivated' }}</span>
+        </h1>
         <p>Student Number: {{ $student->student_number }} • Registered {{ $student->created_at->format('M d, Y') }}</p>
     </div>
-    <a href="{{ route('admin.students.index') }}" class="btn btn-outline btn-sm">← Back to Students</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        @if (($student->user?->status ?? 'active') === 'active')
+            <x-notification
+                id="deactivate-student"
+                :action="route('admin.students.deactivate', $student->id)"
+                title="Deactivate this student account?"
+                message="{{ $student->user?->name }} will no longer be able to log in. All records, requests, and payments are preserved and can be restored by reactivating the account."
+                confirm-label="Deactivate Account"
+                confirm-class="btn-danger"
+                class="btn btn-sm btn-danger">Deactivate</x-notification>
+        @else
+            <x-notification
+                id="reactivate-student"
+                :action="route('admin.students.reactivate', $student->id)"
+                title="Reactivate this student account?"
+                message="{{ $student->user?->name }} will be able to log in again with their existing password."
+                confirm-label="Reactivate Account"
+                confirm-class="btn-success"
+                class="btn btn-sm btn-success">Reactivate</x-notification>
+        @endif
+        <a href="{{ route('admin.students.index') }}" class="btn btn-outline btn-sm">← Back to Students</a>
+    </div>
 </div>
 
 <div class="card" style="margin-bottom:24px">

@@ -467,7 +467,7 @@
 
         <div class="hero-stats">
             <div><strong>{{ $documentTypes->count() }}</strong><span>Documents Available</span></div>
-            <div><strong>Online</strong><span>24/7 Requests</span></div>
+            <div><strong>Mon–Fri</strong><span>7:30 AM – 5:00 PM Requests</span></div>
             <div><strong>Secure</strong><span>Payment Verification</span></div>
         </div>
     </div>
@@ -530,8 +530,8 @@
         <div class="feature-item">
             <div class="feature-icon" aria-hidden="true"><x-icon name="globe" /></div>
             <div>
-                <h3>Request Anytime, Anywhere</h3>
-                <p>No more long queues — submit your document requests 24/7 from any device with internet access.</p>
+                <h3>Request Online During Office Hours</h3>
+                <p>No more long queues — submit your document requests online, Monday to Friday from 7:30 AM to 5:00 PM (Philippine Time).</p>
             </div>
         </div>
         <div class="feature-item">

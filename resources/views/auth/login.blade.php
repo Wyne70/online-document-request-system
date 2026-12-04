@@ -142,6 +142,9 @@
         Don't have an account?
         <a href="{{ route('register') }}">Register now</a>
     </div>
+    <div style="text-align:center;font-size:12px;margin-top:10px">
+        <a href="{{ route('admin.login') }}" style="color:var(--magenta-dark,#850052);font-weight:700;text-decoration:none">Administrator Login →</a>
+    </div>
 
     <script>
         (function () {

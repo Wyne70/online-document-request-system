@@ -21,6 +21,23 @@
     </div>
 </div>
 
+{{-- Official request schedule --}}
+@php $schedule = \App\Services\RequestScheduleService::class; @endphp
+<div class="dash-card" style="margin-bottom: clamp(18px, 3vw, 28px)">
+    <div class="dash-card-head">
+        <h2><x-icon name="clock" /> Request Schedule</h2>
+    </div>
+    <div class="dash-card-body" style="font-size: clamp(0.8rem, 1vw, 0.9rem); color: var(--dash-muted); line-height: 1.7">
+        <p style="margin:0"><strong style="color: var(--dash-text)">{{ $schedule::scheduleLabel() }}</strong>
+        @if ($schedule::isOpen())
+            — <span style="color:var(--success-text)">open now</span>.
+        @else
+            — <span style="color:#a03030">currently closed</span>. Next available: {{ $schedule::nextWindowLabel() }}.
+        @endif
+        You can track existing requests anytime.</p>
+    </div>
+</div>
+
 {{-- Student info panel --}}
 <div class="dash-card" style="margin-bottom: clamp(18px, 3vw, 28px)">
     <div class="dash-card-head">

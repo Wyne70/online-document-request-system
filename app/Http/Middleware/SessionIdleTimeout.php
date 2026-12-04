@@ -20,7 +20,15 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SessionIdleTimeout
 {
-    public const IDLE_SECONDS = 300;
+    /**
+     * Idle timeout in seconds (default 30 min, configurable via
+     * SESSION_IDLE_SECONDS). Multi-device friendly: this only expires the
+     * CURRENT device's session — other devices keep working.
+     */
+    public static function idleSeconds(): int
+    {
+        return max(120, (int) env('SESSION_IDLE_SECONDS', 1800));
+    }
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -30,9 +38,11 @@ class SessionIdleTimeout
 
         $session = $request->session();
         $last = $session->get('last_activity_at');
+        $idle = self::idleSeconds();
 
-        if ($last && (now()->timestamp - $last) > self::IDLE_SECONDS) {
-            $message = 'Your session has expired due to 5 minutes of inactivity. Please log in again.';
+        if ($last && (now()->timestamp - $last) > $idle) {
+            $minutes = (int) round($idle / 60);
+            $message = "Your session has expired after {$minutes} minutes of inactivity. Please log in again.";
 
             Auth::logout();
             $session->invalidate();

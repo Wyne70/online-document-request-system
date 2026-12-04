@@ -66,4 +66,52 @@ class StudentController extends Controller
 
         return back()->with('success', "Student {$student->student_number} updated successfully.");
     }
+
+    /**
+     * Deactivate a student account (blocks login, keeps all records).
+     */
+    public function deactivate(Request $request, $id)
+    {
+        $student = Student::with('user')->findOrFail($id);
+        $user = $student->user;
+
+        if (! $user || $user->role !== 'student') {
+            return back()->with('error', 'Only student accounts can be deactivated.');
+        }
+
+        if ($user->status === 'inactive') {
+            return back()->with('error', "Student {$student->student_number} is already deactivated.");
+        }
+
+        $old = ['status' => $user->status];
+        $user->update(['status' => 'inactive']);
+
+        AuditLogService::record($student, 'student_deactivated', "Deactivated student account {$student->student_number} ({$user->email})", $old, ['status' => 'inactive']);
+
+        return back()->with('success', "Student {$student->student_number} ({$user->name}) has been deactivated. They can no longer log in. All records are preserved.");
+    }
+
+    /**
+     * Reactivate a previously deactivated student account.
+     */
+    public function reactivate(Request $request, $id)
+    {
+        $student = Student::with('user')->findOrFail($id);
+        $user = $student->user;
+
+        if (! $user || $user->role !== 'student') {
+            return back()->with('error', 'Only student accounts can be reactivated.');
+        }
+
+        if ($user->status === 'active') {
+            return back()->with('error', "Student {$student->student_number} is already active.");
+        }
+
+        $old = ['status' => $user->status];
+        $user->update(['status' => 'active']);
+
+        AuditLogService::record($student, 'student_reactivated', "Reactivated student account {$student->student_number} ({$user->email})", $old, ['status' => 'active']);
+
+        return back()->with('success', "Student {$student->student_number} ({$user->name}) has been reactivated and can log in again.");
+    }
 }

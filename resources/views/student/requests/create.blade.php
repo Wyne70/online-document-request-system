@@ -12,6 +12,18 @@
 
 <div style="max-width:680px">
 
+    @php $schedule = \App\Services\RequestScheduleService::class; @endphp
+    <div class="card" style="margin-bottom:18px;background:var(--magenta-light);border-color:var(--magenta-soft)">
+        <p style="font-size:13.5px;color:var(--magenta-dark);display:flex;gap:10px;align-items:flex-start;margin:0">
+            <span aria-hidden="true">🕗</span>
+            <span><strong>Official request schedule:</strong> {{ $schedule::scheduleLabel() }}.
+            @if (! $schedule::isOpen())
+                <br><strong style="color:#a03030">Requests are currently closed</strong> — next available: {{ $schedule::nextWindowLabel() }}.
+            @endif
+            You can track existing requests anytime.</span>
+        </p>
+    </div>
+
     <div class="card" style="margin-bottom:18px;background:var(--magenta-light);border-color:var(--magenta-soft)">
         <p style="font-size:13.5px;color:var(--magenta-dark);display:flex;gap:10px;align-items:flex-start">
             <span aria-hidden="true">💡</span>

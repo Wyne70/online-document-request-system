@@ -732,7 +732,7 @@
                 Request your Transcript of Records, Certificates,
                 and other academic documents online. Submit requests,
                 upload payment receipts, and track your documents
-                conveniently — anytime, anywhere.
+                conveniently — Monday to Friday, 7:30 AM to 5:00 PM (Philippine Time).
             </p>
 
             <div class="hero-buttons">

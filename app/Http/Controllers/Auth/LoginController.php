@@ -12,14 +12,18 @@ use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
-    /** Max login attempts per email+IP window. */
+    /**
+     * Maximum login attempts.
+     */
     private const MAX_ATTEMPTS = 5;
+
+    /**
+     * Lockout duration in seconds.
+     */
     private const DECAY_SECONDS = 60;
 
     /**
      * Display the login page.
-     * Authenticated users are routed to their dashboard (guest middleware
-     * handles the same behaviour via redirectUsersTo).
      */
     public function showLoginForm(Request $request)
     {
@@ -35,15 +39,13 @@ class LoginController extends Controller
     }
 
     /**
-     * Authenticate the user.
-     *
-     * Steps: validate -> rate limit -> attempt -> role check -> session
-     * regeneration -> role-based redirect.
+     * Authenticate administrator and student accounts.
      */
     public function login(Request $request)
     {
+        // Validate credentials.
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string'],
         ], [
             'email.required' => 'Please enter your email address.',
@@ -51,65 +53,111 @@ class LoginController extends Controller
             'password.required' => 'Please enter your password.',
         ]);
 
-        // ---- Brute-force protection --------------------------------------
-        $throttleKey = strtolower($credentials['email']) . '|' . $request->ip();
+        // Normalize email without changing the password.
+        $email = strtolower(trim($credentials['email']));
+        $password = $credentials['password'];
 
-        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
+        // Create a rate-limiting key.
+        $throttleKey = $email . '|' . $request->ip();
+
+        // Check login attempts.
+        if (RateLimiter::tooManyAttempts(
+            $throttleKey,
+            self::MAX_ATTEMPTS
+        )) {
             $seconds = RateLimiter::availableIn($throttleKey);
 
             throw ValidationException::withMessages([
-                'email' => 'Too many login attempts. Please try again in ' . $seconds . ' second' . ($seconds == 1 ? '' : 's') . '.',
+                'email' => 'Too many login attempts. Please try again in '
+                    . $seconds . ' seconds.',
             ]);
         }
 
-        // ---- Attempt authentication --------------------------------------
-        $user = User::where('email', $credentials['email'])->first();
+        // Find account regardless of email capitalization.
+        $user = User::whereRaw(
+            'LOWER(email) = ?',
+            [$email]
+        )->first();
 
-        // Generic message — never reveals whether the email exists,
-        // and never exposes the password.
-        $genericError = 'Invalid email address or password.';
+        // Reject invalid credentials.
+        if (
+            !$user ||
+            !$user->password ||
+            !Hash::check($password, $user->password)
+        ) {
+            RateLimiter::hit(
+                $throttleKey,
+                self::DECAY_SECONDS
+            );
 
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
-            RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
+            $message = 'Invalid email address or password.';
 
-            // Social-only accounts have no password to log in with.
-            if ($user && $user->password === null) {
-                $genericError = 'This account uses ' . ucfirst((string) $user->provider) . ' sign-in. Please use the ' . ucfirst((string) $user->provider) . ' button below.';
+            // Explain when the account uses social login.
+            if ($user && empty($user->password)) {
+                $provider = ucfirst(
+                    (string) ($user->provider ?? 'social')
+                );
+
+                $message = "This account uses {$provider} sign-in. "
+                    . "Please use the appropriate sign-in button.";
             }
 
-            throw ValidationException::withMessages(['email' => $genericError]);
-        }
-
-        // ---- Blocked / inactive accounts ----------------------------------
-        if (in_array($user->status, ['inactive', 'blocked'], true)) {
-            RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
-
             throw ValidationException::withMessages([
-                'email' => 'Your account has been ' . $user->status . '. Please contact the registrar\'s office.',
+                'email' => $message,
             ]);
         }
 
-        // ---- Role guard (server-side only; role never trusted from input) --
+        // Check account status.
+        if (in_array($user->status, ['inactive', 'blocked'], true)) {
+            RateLimiter::hit(
+                $throttleKey,
+                self::DECAY_SECONDS
+            );
+
+            throw ValidationException::withMessages([
+                'email' => 'Your account has been '
+                    . $user->status
+                    . '. Please contact the registrar\'s office.',
+            ]);
+        }
+
+        // Allow only supported account roles.
         if (!in_array($user->role, ['student', 'admin'], true)) {
             RateLimiter::clear($throttleKey);
 
-            return redirect()->route('login')->with(
-                'error',
-                'Your account has an invalid role. Please contact the administrator.'
+            throw ValidationException::withMessages([
+                'email' => 'Your account does not have a valid role. '
+                    . 'Please contact the administrator.',
+            ]);
+        }
+
+        // Clear failed login attempts.
+        RateLimiter::clear($throttleKey);
+
+        // Authenticate using the web guard.
+        Auth::guard('web')->login(
+            $user,
+            $request->boolean('remember')
+        );
+
+        // Regenerate the session ID for security.
+        $request->session()->regenerate();
+
+        // Display welcome notification.
+        $request->session()->flash(
+            'success',
+            'Welcome back, ' . $user->name . '!'
+        );
+
+        // Redirect according to account role.
+        if ($user->role === 'admin') {
+            return redirect()->intended(
+                route('admin.dashboard')
             );
         }
 
-        // ---- Success: clear the throttle, fixate-safe session -------------
-        RateLimiter::clear($throttleKey);
-
-        Auth::login($user, $request->boolean('remember'));
-        $request->session()->regenerate();
-
-        // Welcome notification
-        session()->flash('success', 'Welcome back, ' . $user->name . '! You have been logged in successfully.');
-
-        return $user->isAdmin()
-            ? redirect()->intended(route('admin.dashboard'))
-            : redirect()->intended(route('student.dashboard'));
+        return redirect()->intended(
+            route('student.dashboard')
+        );
     }
 }

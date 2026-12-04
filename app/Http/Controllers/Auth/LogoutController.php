@@ -27,7 +27,7 @@ class LogoutController extends Controller
             ->with(
                 $wasIdle ? 'error' : 'success',
                 $wasIdle
-                    ? 'Your session has expired due to 5 minutes of inactivity. Please log in again.'
+                    ? 'Your session has expired due to inactivity. Please log in again.'
                     : 'You have successfully logged out.'
             );
     }

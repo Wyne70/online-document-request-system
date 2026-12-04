@@ -326,7 +326,7 @@
     @stack('styles')
     <x-firebase-config />
     <meta name="logout-url" content="{{ route('logout') }}">
-    <meta name="idle-limit" content="300">
+    <meta name="idle-limit" content="{{ \App\Http\Middleware\SessionIdleTimeout::idleSeconds() }}">
 </head>
 <body>
     <a href="#adminMain" class="skip-link">Skip to main content</a>
