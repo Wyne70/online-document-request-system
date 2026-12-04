@@ -412,6 +412,10 @@
                class="{{ request()->routeIs('admin.sms.*') ? 'active' : '' }}">
                 <x-icon name="bell" /> SMS Notifications
             </a>
+            <a href="{{ route('admin.claiming.search') }}"
+               class="{{ request()->routeIs('admin.claiming.*') ? 'active' : '' }}">
+                <x-icon name="check" /> Claim Verification
+            </a>
 
             <a href="{{ route('admin.settings.index') }}"
                class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
@@ -495,5 +499,23 @@
     <script src="{{ asset('js/idle-logout.js') }}"></script>
     <script src="{{ asset('js/admin-sync.js') }}" defer></script>
 
+<script>
+// Copy-to-clipboard for reference numbers (mobile friendly).
+document.addEventListener('click', async function (e) {
+    const btn = e.target.closest('.ref-copy-btn');
+    if (!btn) return;
+    try {
+        await navigator.clipboard.writeText(btn.dataset.copy || '');
+        const old = btn.textContent;
+        btn.textContent = 'Copied ✓';
+        setTimeout(() => { btn.textContent = old; }, 1500);
+    } catch {
+        // Clipboard API unavailable (e.g. insecure context) — select text instead.
+        const range = document.createRange();
+        range.selectNodeContents(btn.closest('span') || btn);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    }
+});
+</script>
 </body>
 </html>

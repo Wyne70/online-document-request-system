@@ -14,7 +14,7 @@
 <div class="page-heading" style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
     <div>
         <h1 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            {{ $request->reference_no }}
+            <x-ref-copy :ref="$request->reference_no" />
             <x-status-badge :status="$request->status" />
         </h1>
         <p>Submitted {{ $request->created_at->format('M d, Y \a\t h:i A') }}</p>
@@ -138,11 +138,19 @@
             <button type="submit" class="btn btn-primary">Upload Receipt</button>
         </form>
     </div>
-@elseif($request->status === 'completed')
+@elseif(in_array($request->status, ['ready_for_release', 'completed']))
     <div class="card" style="margin-top:20px;border-left:4px solid var(--success);background:var(--success-bg)">
-        <h2 style="color:var(--success-text)">🎉 Document Ready</h2>
-        <p style="font-size:14px;color:var(--success-text)">Your document is ready for on-site release. Please claim it at the registrar's office
-            {{ $request->released_at ? '(released ' . $request->released_at->format('M d, Y') . ')' : 'during office hours' }}.</p>
+        <h2 style="color:var(--success-text)">🎉 Document {{ $request->released_at ? 'Released' : 'Ready for Claiming' }}</h2>
+        @if (! $request->released_at)
+            <p style="font-size:14px;color:var(--success-text)">
+                Present this <strong>reference number</strong> at the MSU-TCTO Registrar's Office counter to claim your document:
+            </p>
+            <p style="margin:10px 0"><x-ref-copy :ref="$request->reference_no" /></p>
+            <p style="font-size:13px;color:var(--success-text)">Bring a valid school or government ID. Claiming hours: Monday–Friday, 8:00 AM – 5:00 PM.</p>
+        @else
+            <p style="font-size:14px;color:var(--success-text)">Your document was released on {{ $request->released_at->format('M d, Y') }}.
+                Thank you for using the MSU-TCTO portal.</p>
+        @endif
     </div>
 @endif
 

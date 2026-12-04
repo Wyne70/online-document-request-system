@@ -127,6 +127,10 @@ Route::prefix('admin')
         // System Settings
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+        // Claim verification (reference-number search + release recording)
+        Route::get('/claiming', [\App\Http\Controllers\Admin\ClaimVerificationController::class, 'search'])->name('claiming.search');
+        Route::post('/claiming/release', [\App\Http\Controllers\Admin\ClaimVerificationController::class, 'release'])->name('claiming.release');
+
         // SMS notification management
         Route::get('/sms', [SmsController::class, 'index'])->name('sms.index');
         Route::post('/sms/{sms}/retry', [SmsController::class, 'retry'])->whereNumber('sms')->name('sms.retry');
@@ -148,6 +152,7 @@ Route::prefix('student')
         Route::get('/requests/create', [StudentDocumentRequestController::class, 'create'])->name('requests.create');
         Route::post('/requests', [StudentDocumentRequestController::class, 'store'])->name('requests.store');
         Route::get('/requests/history', [StudentDocumentRequestController::class, 'history'])->name('requests.history');
+        Route::get('/requests/statuses', [\App\Http\Controllers\Student\RequestStatusController::class, 'statuses'])->name('requests.statuses');
         Route::get('/requests/{id}', [StudentDocumentRequestController::class, 'show'])->whereNumber('id')->name('requests.show');
 
         // Tracking by reference number

@@ -21,6 +21,7 @@ class DocumentRequest extends Model
         'admin_remarks',
         'processed_at',
         'released_at',
+        'released_by',
     ];
 
     protected function casts(): array
@@ -59,5 +60,11 @@ class DocumentRequest extends Model
     public function smsLogs(): HasMany
     {
         return $this->hasMany(SmsLog::class);
+    }
+
+    /** Administrator who released the document (audit trail). */
+    public function releasedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'released_by');
     }
 }

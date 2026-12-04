@@ -87,13 +87,17 @@ class SmsService
             return null;
         }
 
+        $ref = $request->reference_no;
+        $doc = $request->documentType?->name ?? 'document';
+
         $message = match ($type) {
-            SmsLog::TYPE_REQUEST_APPROVED => 'MSU-TCTO: Your document request has been approved. Please check your account for more details.',
-            SmsLog::TYPE_REQUEST_REJECTED => 'MSU-TCTO: Your document request has been rejected. Please log in to your account to view the details.',
-            SmsLog::TYPE_PAYMENT_VERIFIED => 'MSU-TCTO: Your payment has been verified. Your document request is now being processed.',
-            SmsLog::TYPE_PROCESSING       => 'MSU-TCTO: Your requested document is currently being processed.',
-            SmsLog::TYPE_DOCUMENT_READY   => 'MSU-TCTO: Your requested document is ready for release. Please check your account for instructions.',
-            SmsLog::TYPE_COMPLETED        => 'MSU-TCTO: Your document request has been completed. Thank you!',
+            SmsLog::TYPE_REQUEST_SUBMITTED => "MSU-TCTO: Your {$doc} request has been received. Reference No: {$ref}. Please monitor your account for updates.",
+            SmsLog::TYPE_REQUEST_APPROVED  => "MSU-TCTO: Your document request {$ref} has been approved and is now being processed.",
+            SmsLog::TYPE_REQUEST_REJECTED  => "MSU-TCTO: Your document request {$ref} was rejected. Please log in to your account to view the reason.",
+            SmsLog::TYPE_PAYMENT_VERIFIED  => "MSU-TCTO: Your payment for {$ref} has been verified. Your document request is now being processed.",
+            SmsLog::TYPE_PROCESSING        => "MSU-TCTO: Your requested document {$ref} is currently being processed.",
+            SmsLog::TYPE_DOCUMENT_READY    => "MSU-TCTO: Your requested document is ready for claiming. Reference No: {$ref}. Please present this reference number at the Registrar.",
+            SmsLog::TYPE_COMPLETED         => "MSU-TCTO: Your document request {$ref} has been completed and released. Thank you!",
             default => throw new \InvalidArgumentException("Unknown SMS status type [{$type}]."),
         };
 
@@ -303,13 +307,10 @@ class SmsService
      */
     private static function buildDocumentReadyMessage(DocumentRequest $request): string
     {
-        $name = $request->student->user->name ?? 'Student';
         $document = $request->documentType->name ?? 'document';
 
         return sprintf(
-            'Hello %s, your requested %s (%s) is now ready for release at the MSU-TCTO Registrar\'s Office. Please bring your valid identification when claiming your document. Thank you!',
-            trim($name),
-            $document,
+            'MSU-TCTO: Your requested document is ready for claiming. Reference No: %s. Please present this reference number at the Registrar\'s Office with a valid ID.',
             $request->reference_no
         );
     }

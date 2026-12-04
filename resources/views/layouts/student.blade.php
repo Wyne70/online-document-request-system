@@ -467,7 +467,26 @@
 
     <script type="module" src="{{ asset('js/firebase-init.js') }}"></script>
     <script type="module" src="{{ asset('js/fcm-register.js') }}"></script>
+    <script src="{{ asset('js/student-sync.js') }}" defer></script>
     <script src="{{ asset('js/idle-logout.js') }}"></script>
 
+<script>
+// Copy-to-clipboard for reference numbers (mobile friendly).
+document.addEventListener('click', async function (e) {
+    const btn = e.target.closest('.ref-copy-btn');
+    if (!btn) return;
+    try {
+        await navigator.clipboard.writeText(btn.dataset.copy || '');
+        const old = btn.textContent;
+        btn.textContent = 'Copied ✓';
+        setTimeout(() => { btn.textContent = old; }, 1500);
+    } catch {
+        // Clipboard API unavailable (e.g. insecure context) — select text instead.
+        const range = document.createRange();
+        range.selectNodeContents(btn.closest('span') || btn);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    }
+});
+</script>
 </body>
 </html>

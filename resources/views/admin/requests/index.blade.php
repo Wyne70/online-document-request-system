@@ -28,6 +28,30 @@
     <a href="{{ route('admin.requests.pending') }}" class="btn btn-sm btn-primary">Pending Queue</a>
 </div>
 
+<div class="toolbar" style="margin-top:10px">
+    <form method="GET" action="{{ route('admin.requests.index') }}" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+        @if ($status)<input type="hidden" name="status" value="{{ $status }}">@endif
+        <div class="form-field" style="margin:0">
+            <label for="searchBox">Search</label>
+            <input type="text" id="searchBox" name="search" value="{{ $search }}"
+                   placeholder="Reference no., student name, or student no." style="min-width:240px">
+        </div>
+        <div class="form-field" style="margin:0">
+            <label for="docTypeFilter">Document Type</label>
+            <select name="document_type" id="docTypeFilter">
+                <option value="">All types</option>
+                @foreach ($documentTypes as $type)
+                    <option value="{{ $type->id }}" {{ $docType == $type->id ? 'selected' : '' }}>{{ $type->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+        @if ($search || $docType)
+            <a href="{{ route('admin.requests.index', $status ? ['status' => $status] : []) }}" class="btn btn-outline btn-sm">Clear</a>
+        @endif
+    </form>
+</div>
+
 <div class="table-container">
     <table>
         <thead>
@@ -44,7 +68,7 @@
         <tbody>
             @forelse($requests as $request)
                 <tr>
-                    <td><strong style="font-weight:600">{{ $request->reference_no }}</strong></td>
+                    <td><x-ref-copy :ref="$request->reference_no" /></td>
                     <td>{{ $request->student?->user?->name ?? '—' }}</td>
                     <td>{{ $request->documentType?->name ?? '—' }}</td>
                     <td>{{ $request->quantity }}</td>

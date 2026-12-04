@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 class PasswordResetController extends Controller
@@ -26,6 +27,17 @@ class PasswordResetController extends Controller
      */
     public function sendResetLink(Request $request)
     {
+        // Rate limit reset requests: max 3 per email+IP per 10 minutes,
+        // and 10 per IP per 10 minutes, to prevent token farming.
+        $emailKey = 'password-reset:'.strtolower((string) $request->input('email')).'|'.$request->ip();
+        $ipKey = 'password-reset-ip:'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($emailKey, 3) || RateLimiter::tooManyAttempts($ipKey, 10)) {
+            $seconds = max(RateLimiter::availableIn($emailKey), RateLimiter::availableIn($ipKey));
+
+            return back()->with('error', 'Too many password reset attempts. Please try again in '.ceil($seconds / 60).' minute(s).');
+        }
+
         $request->validate([
             'email' => ['required', 'email'],
         ], [
@@ -34,6 +46,10 @@ class PasswordResetController extends Controller
         ]);
 
         $status = Password::sendResetLink($request->only('email'));
+
+        // Count the attempt regardless of outcome (no account enumeration).
+        RateLimiter::hit($emailKey, 600);
+        RateLimiter::hit($ipKey, 600);
 
         // Both "reset link sent" and "user not found" show the SAME neutral
         // message so the form cannot be used to discover registered emails.

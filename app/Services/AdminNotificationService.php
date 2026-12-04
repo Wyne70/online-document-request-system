@@ -76,6 +76,8 @@ class AdminNotificationService
             self::SENDER,
             'A new document request was submitted and is awaiting payment verification. Please log in to review it.'
         );
+
+        self::smsAdmins($request, self::TYPE_NEW_REQUEST);
     }
 
     /**
@@ -88,6 +90,8 @@ class AdminNotificationService
             self::SENDER,
             'A payment receipt was uploaded and needs verification. Please log in to the payment queue.'
         );
+
+        self::smsAdmins($request, self::TYPE_PAYMENT_UPLOADED);
     }
 
     /**
@@ -109,6 +113,47 @@ class AdminNotificationService
             self::SENDER,
             'There are document requests requiring attention. Please log in to the admin portal.'
         );
+    }
+
+    /**
+     * SMS every administrator's registered mobile number for high-value
+     * events (new request / payment uploaded). Reads numbers from the users
+     * table `contact_number` column when present. Duplicate-safe via the
+     * sms_logs unique index per request+type. Fire-and-forget.
+     */
+    public static function smsAdmins(DocumentRequest $request, string $type): void
+    {
+        $enabled = (bool) config('sms.enabled') && config('sms.provider') !== 'log';
+
+        if (! $enabled) {
+            return; // Never spam admin phones from a test-mode deployment.
+        }
+
+        $admins = User::where('role', 'admin')
+            ->whereNotNull('contact_number')
+            ->get(['id', 'contact_number']);
+
+        foreach ($admins as $admin) {
+            if (! \App\Services\SmsService::isValidPhilippineNumber((string) $admin->contact_number)) {
+                continue;
+            }
+
+            // One SMS log row per admin (student_id nullable, request linked).
+            \App\Models\SmsLog::firstOrCreate([
+                'document_request_id' => $request->id,
+                'type' => $type.'_'.$admin->id,
+            ], [
+                'student_id' => null,
+                'recipient' => \App\Services\SmsService::normalizeNumber($admin->contact_number),
+                'message' => $type === self::TYPE_NEW_REQUEST
+                    ? "MSU-TCTO: New document request {$request->reference_no} ({$request->documentType?->name}) was submitted and is awaiting review."
+                    : "MSU-TCTO: A payment receipt for {$request->reference_no} was uploaded and needs verification.",
+                'status' => \App\Models\SmsLog::STATUS_PENDING,
+                'attempts' => 0,
+            ]);
+
+            \App\Jobs\SendAdminSms::dispatch($request->id, $type, $admin->id)->afterCommit();
+        }
     }
 
     /**

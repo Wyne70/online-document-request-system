@@ -3,7 +3,7 @@
 // automatically when something changed (so the admin always sees the
 // latest requests), and shows a subtle toast when new requests arrive.
 (function () {
-    var pollMs = 15000; // 15 s — reasonable, cheap, and imperceptible
+    var pollMs = 8000; // 8 s — fast enough to feel real-time, cheap enough for Render
 
     function qs(name) {
         return document.querySelector(name);
@@ -29,7 +29,21 @@
         setTimeout(function () { t.classList.remove("is-visible"); setTimeout(function () { t.remove(); }, 300); }, 5000);
     }
 
+    // Never reload while the admin is typing (reject reasons, remarks) or
+    // has a form focused — losing typed input is worse than a stale list.
+    function isTyping() {
+        var el = document.activeElement;
+        return el && (
+            el.tagName === "TEXTAREA" ||
+            (el.tagName === "INPUT" && el.type !== "hidden") ||
+            el.tagName === "SELECT" && el.dataset.syncSafe !== "1"
+        );
+    }
+
     function poll() {
+        // Pause entirely when the tab is hidden — saves Render resources.
+        if (document.visibilityState !== "visible") return;
+
         fetch("/admin/requests/counts", {
             headers: { "X-Requested-With": "XMLHttpRequest" },
             credentials: "same-origin",
@@ -58,13 +72,15 @@
                 if (changed) {
                     var isNew = d.latest_id > window.__syncBaseline.latest;
                     window.__syncBaseline = { latest: d.latest_id, pending: d.counts.pending, payments: d.pending_payments };
-                    if (isNew && (document.visibilityState === "visible")) {
-                        toast("New request received: " + (d.latest_ref || "") + " — refreshing…");
+                    if (isNew) {
+                        toast("New request received: " + (d.latest_ref || ""));
                     }
-                    // Reload only when the tab is visible so an idle desktop
-                    // admin isn't disturbed.
-                    if (document.visibilityState === "visible") {
-                        setTimeout(function () { location.reload(); }, 1200);
+                    // Reload only when the admin isn't mid-form so typed
+                    // remarks are never lost. If typing, skip this cycle —
+                    // the next poll will still see the change if still
+                    // relevant, and the toast already informed the admin.
+                    if (!isTyping()) {
+                        setTimeout(function () { location.reload(); }, isNew ? 1200 : 0);
                     }
                 }
             })

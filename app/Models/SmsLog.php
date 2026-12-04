@@ -21,6 +21,9 @@ class SmsLog extends Model
     public const TYPE_PROCESSING       = 'processing';
     public const TYPE_COMPLETED        = 'completed';
     public const TYPE_OTP              = 'mobile_verification';
+    public const TYPE_REQUEST_SUBMITTED = 'request_submitted';
+    public const TYPE_ADMIN_NEW_REQUEST = 'admin_new_request';
+    public const TYPE_ADMIN_PAYMENT     = 'admin_payment_uploaded';
 
     protected $fillable = [
         'student_id',

@@ -26,7 +26,7 @@
             @forelse($requests as $request)
                 @php $payment = $request->payments->first(); @endphp
                 <tr>
-                    <td>{{ $request->reference_no }}</td>
+                    <td><x-ref-copy :ref="$request->reference_no" /></td>
                     <td>{{ $request->student?->user?->name ?? '—' }}</td>
                     <td>{{ $request->documentType?->name ?? '—' }}</td>
                     <td>

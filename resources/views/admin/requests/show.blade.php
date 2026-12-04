@@ -14,7 +14,7 @@
 <div class="page-heading" style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
     <div>
         <h1 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            Request {{ $request->reference_no }}
+            Request <x-ref-copy :ref="$request->reference_no" />
             <x-status-badge :status="$request->status" />
         </h1>
         <p>Submitted {{ $request->created_at->format('M d, Y \a\t h:i A') }}</p>
@@ -33,6 +33,7 @@
         <div class="detail-item" style="grid-column:1/-1"><span>Administrator Remarks</span><strong>{{ $request->admin_remarks ?? 'None' }}</strong></div>
         <div class="detail-item"><span>Processed At</span><strong>{{ $request->processed_at?->format('M d, Y h:i A') ?? 'Not yet processed' }}</strong></div>
         <div class="detail-item"><span>Released At</span><strong>{{ $request->released_at?->format('M d, Y h:i A') ?? 'Not yet released' }}</strong></div>
+        <div class="detail-item"><span>Released By</span><strong>{{ $request->releasedBy?->name ?? '—' }}</strong></div>
     </div>
 </div>
 
@@ -109,7 +110,12 @@
                 <select name="status" id="processingStatus">
                     <option value="processing" {{ $request->status === 'processing' ? 'selected' : '' }}>Processing</option>
                     <option value="ready_for_release" {{ $request->status === 'ready_for_release' ? 'selected' : '' }}>Ready for Release</option>
-                    <option value="completed" {{ $request->status === 'completed' ? 'selected' : '' }}>Completed</option>
+                    @if ($request->status !== 'ready_for_release')
+                        <option value="completed" {{ $request->status === 'completed' ? 'selected' : '' }}>Completed</option>
+                    @endif
+                    @if ($request->status === 'ready_for_release')
+                        <option value="released">Released (mark as claimed)</option>
+                    @endif
                 </select>
             </div>
             <div class="form-field" style="flex:1;min-width:220px">
@@ -118,6 +124,16 @@
             </div>
             <button type="submit" class="btn btn-primary">Update Status</button>
         </form>
+
+        @if ($request->status === 'ready_for_release')
+            <form action="{{ route('admin.requests.update-status', $request->id) }}" method="POST" style="margin-top:14px" data-loading
+                  onsubmit="return confirm('Mark document {{ $request->reference_no }} as RELEASED to {{ $request->student?->user?->name ?? 'the student' }}?')">
+                @csrf
+                <input type="hidden" name="status" value="released">
+                <button type="submit" class="btn btn-success">✓ Mark Released (record claim)</button>
+                <span class="small" style="display:block;margin-top:6px">Records the release date, time, and your administrator account. The student is notified.</span>
+            </form>
+        @endif
     @elseif($request->status === 'rejected')
         <div class="alert alert-error" style="margin-bottom:0">
             <span aria-hidden="true">✕</span>

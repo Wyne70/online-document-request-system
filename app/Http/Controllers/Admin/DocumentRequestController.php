@@ -36,11 +36,14 @@ class DocumentRequestController extends Controller
     }
 
     /**
-     * List all document requests (with optional status filter).
+     * List all document requests (with optional status filter, document-type
+     * filter, and search by reference number, student name or student number).
      */
     public function index(Request $request): View
     {
         $status = $request->query('status');
+        $docType = $request->query('document_type');
+        $search = trim((string) $request->query('search', ''));
 
         $query = DocumentRequest::with(['student.user', 'documentType'])
             ->latest();
@@ -48,6 +51,20 @@ class DocumentRequestController extends Controller
         if ($status && in_array($status, ['pending', 'approved', 'processing', 'ready_for_release', 'completed', 'rejected'])) {
             $query->where('status', $status);
         }
+
+        if ($docType) {
+            $query->where('document_type_id', (int) $docType);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('reference_no', 'like', "%{$search}%")
+                    ->orWhereHas('student.user', fn ($u) => $u->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('student', fn ($s) => $s->where('student_number', 'like', "%{$search}%"));
+            });
+        }
+
+        $documentTypes = \App\Models\DocumentType::orderBy('name')->get(['id', 'name']);
 
         $requests = $query->paginate(10)->withQueryString();
         $counts = [
@@ -60,7 +77,7 @@ class DocumentRequestController extends Controller
             'rejected' => DocumentRequest::where('status', 'rejected')->count(),
         ];
 
-        return view('admin.requests.index', compact('requests', 'counts', 'status'));
+        return view('admin.requests.index', compact('requests', 'counts', 'status', 'documentTypes', 'search', 'docType'));
     }
 
     /**

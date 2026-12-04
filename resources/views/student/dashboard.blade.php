@@ -179,11 +179,11 @@
             <tbody>
                 @forelse($recentRequests as $request)
                     <tr>
-                        <td><strong>{{ $request->reference_no }}</strong></td>
+                        <td data-ref="{{ $request->reference_no }}"><x-ref-copy :ref="$request->reference_no" /></td>
                         <td>{{ $request->documentType?->name ?? 'Unavailable' }}</td>
                         <td>{{ $request->created_at->format('M d, Y') }}</td>
                         <td>{{ $request->quantity }}</td>
-                        <td><x-status-badge :status="$request->status" /></td>
+                        <td data-status-cell><x-status-badge :status="$request->status" /></td>
                         <td><a href="{{ route('student.requests.show', $request->id) }}" class="btn btn-sm btn-outline">View</a></td>
                     </tr>
                 @empty

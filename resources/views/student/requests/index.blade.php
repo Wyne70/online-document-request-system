@@ -57,11 +57,11 @@
             @forelse($requests as $request)
                 @php $payment = $request->payments->first(); @endphp
                 <tr>
-                    <td><strong style="font-weight:600">{{ $request->reference_no }}</strong></td>
+                    <td data-ref="{{ $request->reference_no }}"><x-ref-copy :ref="$request->reference_no" /></td>
                     <td>{{ $request->documentType?->name ?? '—' }}</td>
                     <td>{{ $request->created_at->format('M d, Y') }}</td>
                     <td>{{ $request->quantity }}</td>
-                    <td><x-status-badge :status="$request->status" /></td>
+                    <td data-status-cell><x-status-badge :status="$request->status" /></td>
                     <td>
                         @if ($payment)
                             <x-status-badge :status="$payment->status" />
